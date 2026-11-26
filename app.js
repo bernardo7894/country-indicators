@@ -5,25 +5,28 @@
 
 // Configuration & Constants
 const FILES = {
-    GDP_CURRENT: 'API_NY.GDP.PCAP.CD_DS2_en_csv_v2_174336.csv',
-    GDP_CONSTANT: 'API_NY.GDP.PCAP.KD_DS2_en_csv_v2_141.csv',
-    PPP_CURRENT: 'API_NY.GDP.PCAP.PP.CD_DS2_en_csv_v2_138.csv',
-    PPP_CONSTANT: 'API_NY.GDP.PCAP.PP.KD_DS2_en_csv_v2_1423.csv',
-    HDI_COMPONENTS: 'hdi_components.csv',
-    LIFE_EXPECTANCY: 'life_expectancy.csv',
-    PPP_CONVERSION: 'countries_ppp_conversion_factor.csv',
-    STATE_GDP_CURRENT: 'US_States_GDP_PC_Current.csv',
-    STATE_GDP_CONSTANT: 'US_States_GDP_PC_Constant.csv',
-    STATE_PPP_CURRENT: 'US_States_PPP_PC_Current.csv',
-    STATE_PPP_CONSTANT: 'US_States_PPP_PC_Constant.csv',
-    STATE_LIFE_EXPECTANCY: 'US_States_Life_Expectancy.csv',
-    STATE_POPULATION: 'processing_files/US_States_Population_Calculated.csv'
+    gdpCurrent: 'API_NY.GDP.PCAP.CD_DS2_en_csv_v2_174336.csv',
+    gdpConstant: 'API_NY.GDP.PCAP.KD_DS2_en_csv_v2_141.csv',
+    pppCurrent: 'API_NY.GDP.PCAP.PP.CD_DS2_en_csv_v2_138.csv',
+    pppConstant: 'API_NY.GDP.PCAP.PP.KD_DS2_en_csv_v2_1423.csv',
+    lifeExpectancy: 'life_expectancy.csv',
+    population: 'population.csv',
+    hdi: 'hdi_components.csv'
 };
 
-const COLORS = [
-    '#b45309', '#4f46e5', '#be123c', '#2563eb', '#9333ea',
-    '#c2410c', '#0891b2', '#64748b', '#ca8a04', '#7c2d12'
-];
+const STATE_FILES = {
+    gdpCurrent: 'US_States_GDP_PC_Current.csv',
+    gdpConstant: 'US_States_GDP_PC_Constant.csv',
+    pppCurrent: 'US_States_PPP_PC_Current.csv',
+    pppConstant: 'US_States_PPP_PC_Constant.csv',
+    lifeExpectancy: 'US_States_Life_Expectancy.csv',
+    population: 'US_States_Population.csv'
+};
+
+const COLORS = {
+    light: ['#315ad3', '#008269', '#be502e', '#8f45b0', '#9d6800', '#157e9a', '#bd3977', '#536987', '#5e791c', '#876142'],
+    dark: ['#9db6ff', '#54d4b1', '#ff9980', '#dda3ff', '#f5c471', '#69d1ec', '#ff9bca', '#a8becf', '#c5df81', '#e5b393']
+};
 
 const DEFAULT_COUNTRY_CODES = ['USA', 'CHN', 'IND', 'DEU', 'BRA'];
 const DEFAULT_STATE_CODES = [
@@ -35,64 +38,41 @@ const DEFAULT_STATE_CODES = [
 ];
 
 const FULL_YEAR_START = 1960;
-const FULL_YEAR_END = 2024;
-const HDI_YEAR_START = 1990;
-const HDI_YEAR_END = 2023;
+const FULL_YEAR_END = 2025;
 
 const AGGREGATE_CODES = new Set([
     'AFE', 'AFW', 'ARB', 'CEB', 'CSS', 'EAP', 'EAR', 'EAS', 'ECA', 'ECS',
     'EMU', 'EUU', 'FCS', 'HIC', 'HPC', 'IBD', 'IBT', 'IDA', 'IDB', 'IDX',
     'INX', 'LAC', 'LCN', 'LDC', 'LIC', 'LMC', 'LMY', 'LTE', 'MEA', 'MIC',
-    'MNA', 'NAC', 'OED', 'OSS', 'PRE', 'PST', 'SAS', 'SSA', 'SSF', 'SST',
+    'MNA', 'NAC', 'OED', 'OSS', 'PRE', 'PSS', 'PST', 'SAS', 'SSA', 'SSF', 'SST',
     'TEA', 'TEC', 'TLA', 'TMN', 'TSA', 'TSS', 'UMC', 'WLD'
 ]);
 
-const ENTITY_SCOPE_LABELS = {
-    countries: 'Countries',
-    states: 'U.S. States',
-    all: 'All entities'
-};
 
-const VIEW_LABELS = {
-    gdp: 'GDP',
-    ppp: 'PPP',
-    compare: 'GDP vs PPP',
-    ratio: 'Price Level Index',
-    hdi: 'HDI',
-    life_expectancy: 'Life Expectancy',
-    population: 'Population',
-    growth: 'GDP Growth',
-    map: 'Map'
-};
 
 const HDI_METRICS = {
     hdi: {
         label: 'Human Development Index',
-        shortLabel: 'HDI',
         yAxis: 'Index',
         format: 'index'
     },
     hdi_life_expectancy: {
-        label: 'HDI Component: Life Expectancy',
-        shortLabel: 'Life Expectancy',
+        label: 'Life expectancy (HDI)',
         yAxis: 'Years',
         format: 'years'
     },
     hdi_expected_schooling: {
-        label: 'HDI Component: Expected Years of Schooling',
-        shortLabel: 'Expected Schooling',
+        label: 'Expected years of schooling',
         yAxis: 'Years',
         format: 'years'
     },
     hdi_mean_schooling: {
-        label: 'HDI Component: Mean Years of Schooling',
-        shortLabel: 'Mean Schooling',
+        label: 'Mean years of schooling',
         yAxis: 'Years',
         format: 'years'
     },
     hdi_gni_per_capita: {
-        label: 'HDI Component: GNI per Capita (2021 PPP $)',
-        shortLabel: 'GNI per Capita',
+        label: 'GNI per capita (PPP)',
         yAxis: '2021 PPP $',
         format: 'currency'
     }
@@ -101,12 +81,12 @@ const HDI_METRICS = {
 const HDI_METRIC_KEYS = Object.keys(HDI_METRICS);
 
 const MAP_COLOR_RAMPS = {
-    sequential: ['#f5e6c8', '#d99a3d', '#c35d4a', '#7c5db6', '#334e7c'],
-    hdi: ['#f6e5c5', '#dda14b', '#be5f60', '#7064ad', '#225a7d'],
-    health: ['#f7e8c9', '#e2a451', '#c15a49', '#7556a8', '#30466f'],
-    education: ['#f4e4c3', '#d99b48', '#bb6874', '#6f66ad', '#2d5578'],
-    population: ['#f1e2c8', '#d28b3f', '#b45a54', '#78609c', '#2f4d76'],
-    diverging: ['#b42318', '#d98f45', '#f2dfb1', '#7f8dbd', '#334e7c']
+    sequential: ['#edf8ff', '#b5d6fa', '#6a9ae8', '#315cc6', '#172b72'],
+    hdi: ['#fff0e0', '#f4c997', '#d48655', '#a45147', '#632d47'],
+    health: ['#e7fcf1', '#a9e4cb', '#59b89e', '#237f70', '#124d4e'],
+    education: ['#f6efff', '#d6bdef', '#ad82d5', '#7847a1', '#44295f'],
+    population: ['#fff5df', '#f4ce85', '#d19a3b', '#946221', '#613b1e'],
+    diverging: ['#9d253a', '#df8090', '#fff7ed', '#77b8cd', '#194c83']
 };
 
 const MAP_WIDTH = 1000;
@@ -115,7 +95,8 @@ const MAP_SIMPLIFY_TOLERANCE = 1.8;
 const MAP_MIN_RING_SIZE = 1.1;
 
 const GEOJSON_URL = 'https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson';
-const POPULATION_API_URL = 'https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?format=json&per_page=20000';
+const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 // App State
 const state = {
@@ -134,28 +115,32 @@ const state = {
         hdi_mean_schooling: {},
         hdi_gni_per_capita: {},
         lifeExpectancy: {},
-        population: {},
-        pppConversion: {}
+        population: {}
     },
     lifeExpectancyData: {},
     populationData: {},
-    pppConversionData: {},
     countries: [],
-    allEntities: [],
     countryCodes: new Set(),
     subdivisionCodes: new Set(),
     selectedCountries: [],
+    selectionsByScope: new Map(),
+    hiddenSeries: new Set(),
     entityScope: 'countries',
+    chartScope: 'countries',
     currentView: 'gdp', // 'gdp', 'ppp', 'compare', 'ratio', 'map'
     priceType: 'constant', // 'current', 'constant'
     gdpMode: 'per_capita', // 'per_capita', 'total'
     hdiMetric: 'hdi',
-    yearStart: 1990,
+    yearPreference: { period: 25, start: null, end: null },
+    yearStart: 2001,
     yearEnd: FULL_YEAR_END,
-    mapYear: 2023,
+    mapYear: FULL_YEAR_END,
+    mapYearPreference: null,
     mapMetric: 'gdp',
     chart: null,
     geoData: null,
+    mapLoading: null,
+    mapFailed: false,
     mapGeometry: null,
     currentMap: null,
     hoveredMapPath: null,
@@ -170,199 +155,141 @@ const state = {
 // Initialization
 // ============================================
 
+applyTheme();
 document.addEventListener('DOMContentLoaded', async () => {
+    document.getElementById('retryLoad').addEventListener('click', () => location.reload());
     try {
         await init();
     } catch (error) {
         console.error('Initialization failed:', error);
-        alert('Failed to load application data. Please ensure CSV files are present in the workspace.');
+        document.getElementById('loadMessage').textContent = 'Indicator data is unavailable. Reload the page to try again.';
+        document.getElementById('retryLoad').hidden = false;
     }
 });
 
-
 function updateActiveData() {
-    const gdpPerCapitaData = state.priceType === 'current' ?
+    const gdpPerCapitaData = getPriceType() === 'current' ?
         state.rawData.gdpCurrent :
         state.rawData.gdpConstant;
-    const gdpTotalData = state.priceType === 'current' ?
+    const gdpTotalData = getPriceType() === 'current' ?
         state.rawData.gdpCurrentTotal :
         state.rawData.gdpConstantTotal;
-    const useTotalGdp = state.gdpMode === 'total' && state.currentView === 'gdp';
+    const useTotalGdp = isTotalGdp();
 
     state.gdpData = useTotalGdp ? (gdpTotalData || gdpPerCapitaData) : gdpPerCapitaData;
 
-    if (state.priceType === 'current') {
+    if (getPriceType() === 'current') {
         state.pppData = state.rawData.pppCurrent;
     } else {
         state.pppData = state.rawData.pppConstant;
     }
     state.lifeExpectancyData = state.rawData.lifeExpectancy;
     state.populationData = state.rawData.population;
-    state.pppConversionData = state.rawData.pppConversion;
 }
 
-function setPriceType(type) {
-    state.priceType = type;
-
-    // Update UI buttons
-    document.querySelectorAll('[data-price]').forEach(btn => {
-        if (btn.dataset.price === type) {
-            btn.classList.add('active');
-        } else {
-            btn.classList.remove('active');
-        }
-    });
-
-    updateActiveData();
-    updateVisualization();
-    updateDataTable(); // Ensure table refreshes
-    updateInsights();
+function isTotalGdp() {
+    return state.gdpMode === 'total' && state.currentView === 'gdp';
 }
 
-function setGdpMode(mode) {
-    state.gdpMode = mode;
-
-    document.querySelectorAll('[data-gdp-mode]').forEach(btn => {
-        if (btn.dataset.gdpMode === mode) {
-            btn.classList.add('active');
-        } else {
-            btn.classList.remove('active');
-        }
-    });
-
-    updateActiveData();
-    updateVisualization();
-    updateDataTable();
-    updateInsights();
+function getPriceType() {
+    return getActiveMetric() === 'ratio' ? 'current' : state.priceType;
 }
 
+async function fetchText(url) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('Could not load ' + url + ' (' + response.status + ')');
+    return response.text();
+}
 
 async function init() {
-    // 1. Fetch data
-    const [
-        gdpCurRaw, gdpConstRaw, pppCurRaw, pppConstRaw, pppConversionRaw, geoRaw,
-        stateGdpCur, stateGdpConst, statePppCur, statePppConst, lifeExpRaw, stateLifeExpRaw,
-        populationApiRaw, statePopulationRaw, hdiRaw
-    ] = await Promise.all([
-        fetch(FILES.GDP_CURRENT).then(res => res.text()),
-        fetch(FILES.GDP_CONSTANT).then(res => res.text()),
-        fetch(FILES.PPP_CURRENT).then(res => res.text()),
-        fetch(FILES.PPP_CONSTANT).then(res => res.text()),
-        fetch(FILES.PPP_CONVERSION).then(res => res.text()),
-        fetch(GEOJSON_URL).then(res => res.json()),
-        fetch(FILES.STATE_GDP_CURRENT).then(res => res.text()),
-        fetch(FILES.STATE_GDP_CONSTANT).then(res => res.text()),
-        fetch(FILES.STATE_PPP_CURRENT).then(res => res.text()),
-        fetch(FILES.STATE_PPP_CONSTANT).then(res => res.text()),
-        fetch(FILES.LIFE_EXPECTANCY).then(res => res.text()),
-        fetch(FILES.STATE_LIFE_EXPECTANCY).then(res => res.text()),
-        fetch(POPULATION_API_URL).then(res => res.json()),
-        fetchOptionalText(FILES.STATE_POPULATION),
-        fetch(FILES.HDI_COMPONENTS).then(res => res.text())
+    const nationalFiles = Object.entries(FILES);
+    const stateFiles = Object.entries(STATE_FILES);
+    const [nationalCsv, stateCsv] = await Promise.all([
+        Promise.all(nationalFiles.map(([, url]) => fetchText(url))),
+        Promise.all(stateFiles.map(([, url]) => fetchText(url)))
     ]);
 
-    // 2. Parse Country Data
-    state.rawData.gdpCurrent = parseCSV(gdpCurRaw);
-    state.rawData.gdpConstant = parseCSV(gdpConstRaw);
-    state.rawData.pppCurrent = parseCSV(pppCurRaw);
-    state.rawData.pppConstant = parseCSV(pppConstRaw);
-    state.rawData.lifeExpectancy = parseCSV(lifeExpRaw);
-    state.rawData.pppConversion = parseWorldBankWideCSV(pppConversionRaw);
-    Object.assign(state.rawData, parseHDIComponentsCSV(hdiRaw));
+    nationalFiles.forEach(([key], index) => {
+        const csv = nationalCsv[index];
+        if (key === 'hdi') {
+            Object.assign(state.rawData, parseHDIComponentsCSV(csv));
+        } else {
+            state.rawData[key] = parseCSV(csv);
+        }
+        if (!Object.keys(state.rawData[key]).length) throw new Error('No rows found for ' + key);
+    });
 
-    tagWorldBankEntities();
     state.countryCodes = new Set([
-        ...Object.keys(state.rawData.gdpCurrent),
-        ...Object.keys(state.rawData.hdi)
-    ]
-        .filter(code => !AGGREGATE_CODES.has(code)));
+        ...Object.values(state.rawData).flatMap(dataset => Object.keys(dataset))
+    ].filter(code => !AGGREGATE_CODES.has(code)));
 
-    // 3. Parse and Merge State Data
-    mergeStateData(stateGdpCur, 'gdpCurrent');
-    mergeStateData(stateGdpConst, 'gdpConstant');
-    mergeStateData(statePppCur, 'pppCurrent');
-    mergeStateData(statePppConst, 'pppConstant');
-    mergeStateData(stateLifeExpRaw, 'lifeExpectancy');
+    stateFiles.forEach(([key], index) => mergeStateData(stateCsv[index], key));
+    state.rawData.gdpCurrentTotal = buildTotalGdpData(state.rawData.gdpCurrent, state.rawData.population);
+    state.rawData.gdpConstantTotal = buildTotalGdpData(state.rawData.gdpConstant, state.rawData.population);
 
-    const populationData = parsePopulationApiData(populationApiRaw);
-    if (statePopulationRaw) {
-        mergeStatePopulationData(statePopulationRaw, populationData);
-    }
-    state.rawData.population = populationData;
-    state.rawData.gdpCurrentTotal = buildTotalGdpData(state.rawData.gdpCurrent, populationData);
-    state.rawData.gdpConstantTotal = buildTotalGdpData(state.rawData.gdpConstant, populationData);
-
-    state.geoData = geoRaw;
-
-    // Set initial active data
-    updateActiveData();
-
-    // 4. Extract selectable entity lists
-    refreshSelectableEntities();
-    state.selectedCountries = DEFAULT_COUNTRY_CODES.filter(code => state.countryCodes.has(code));
-
-    // 5. Setup UI
+    loadSettings();
+    syncScope('countries');
     setupEventListeners();
-    loadSettings(); // Load saved preferences
-    populateCountrySelector();
     setupCountrySearch();
-    updateCountryChips();
-    syncYearControlsForView();
-    syncMapYearControlForMetric();
+    setupGlobalRankingsListeners();
+    setupDataTableSorting();
+    updateHeaderStats();
+    refreshView();
+    document.getElementById('loadingOverlay').hidden = true;
+}
 
-    // 6. Initial Render
-    // 6. Initial Render
-    // 6. Initial Render
-    hideLoading();
-    setPriceType('constant'); // Trigger initial render and UI sync
+function readPreference(key) {
+    try {
+        return localStorage.getItem(key);
+    } catch {
+        return null;
+    }
+}
+
+function storePreference(key, value) {
+    try {
+        localStorage.setItem(key, value);
+    } catch {
+        // The explorer remains usable when browser storage is unavailable.
+    }
 }
 
 function loadSettings() {
-    const savedStart = localStorage.getItem('gdp_explorer_year_start');
-    const savedEnd = localStorage.getItem('gdp_explorer_year_end');
-
-    if (savedStart) {
-        let start = parseInt(savedStart);
-        if (!isNaN(start) && start >= FULL_YEAR_START && start <= FULL_YEAR_END) {
-            state.yearStart = start;
+    const saved = readPreference('country_indicators_year_range');
+    if (saved) {
+        try {
+            const { period, start, end } = JSON.parse(saved);
+            state.yearPreference = { period, start, end };
+            return;
+        } catch {
+            // Fall back to the previous storage format or to the defaults.
         }
     }
-
-    if (savedEnd) {
-        let end = parseInt(savedEnd);
-        if (!isNaN(end) && end >= FULL_YEAR_START && end <= FULL_YEAR_END) {
-            state.yearEnd = end;
-        }
-    }
-
-    // Validate range
-    if (state.yearStart >= state.yearEnd) {
-        state.yearStart = 1990;
-        state.yearEnd = FULL_YEAR_END;
-    }
-
-    // Update UI elements
-    const yearStartInput = document.getElementById('yearStart');
-    const yearEndInput = document.getElementById('yearEnd');
-
-    if (yearStartInput) {
-        yearStartInput.value = state.yearStart;
-        document.getElementById('yearStartDisplay').textContent = state.yearStart;
-    }
-
-    if (yearEndInput) {
-        yearEndInput.value = state.yearEnd;
-        document.getElementById('yearEndDisplay').textContent = state.yearEnd;
+    const start = Number(readPreference('gdp_explorer_year_start'));
+    const end = Number(readPreference('gdp_explorer_year_end'));
+    if (start >= FULL_YEAR_START && end > start && end <= 2024) {
+        state.yearPreference = { period: null, start, end: end === 2024 ? null : end };
     }
 }
 
 function saveSettings() {
-    localStorage.setItem('gdp_explorer_year_start', state.yearStart);
-    localStorage.setItem('gdp_explorer_year_end', state.yearEnd);
+    storePreference('country_indicators_year_range', JSON.stringify(state.yearPreference));
+}
+
+function applyTheme() {
+    const saved = readPreference('theme');
+    const isDark = saved ? saved === 'dark' : prefersDark.matches;
+    document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+    document.getElementById('themeToggle').setAttribute('aria-pressed', String(isDark));
+}
+
+function colorForIndex(index) {
+    const colors = COLORS[document.documentElement.dataset.theme];
+    return colors[index % colors.length];
 }
 
 function createStateCode(name) {
-    return 'USA_ST_' + name.replace(/\s+/g, '_').toUpperCase();
+    return 'USA_ST_' + normalizeCountryName(name).replaceAll(' ', '_').toUpperCase();
 }
 
 function mergeStateData(csvText, targetKey) {
@@ -392,9 +319,8 @@ function mergeStateData(csvText, targetKey) {
             const valIdx = y + 1;
             if (valIdx < parts.length) {
                 const val = parts[valIdx];
-                if (val && val !== '') {
-                    values[years[y]] = parseFloat(val);
-                }
+                const value = Number.parseFloat(val);
+                if (Number.isFinite(value)) values[years[y]] = value;
             }
         }
 
@@ -473,42 +399,7 @@ function parseCSV(csvText) {
     return data;
 }
 
-function parseWorldBankWideCSV(csvText) {
-    const lines = csvText.trim().split('\n');
-    const data = {};
-    if (lines.length < 2) return data;
 
-    const headers = parseCSVLine(lines[0]);
-    const yearColumns = headers.map((header, index) => {
-        const match = header.match(/(\d{4})/);
-        return match ? { year: match[1], index } : null;
-    }).filter(Boolean);
-
-    for (let i = 1; i < lines.length; i++) {
-        const line = lines[i];
-        if (!line.trim()) continue;
-
-        const parts = parseCSVLine(line);
-        const name = parts[2];
-        const code = parts[3];
-        if (!name || !code) continue;
-
-        const values = {};
-        yearColumns.forEach(({ year, index }) => {
-            const raw = parts[index];
-            const value = parseFloat(raw);
-            values[year] = raw && raw !== '..' && !isNaN(value) ? value : null;
-        });
-
-        data[code] = {
-            name,
-            values,
-            type: AGGREGATE_CODES.has(code) ? 'aggregate' : 'country'
-        };
-    }
-
-    return data;
-}
 
 function parseHDIComponentsCSV(csvText) {
     const lines = csvText.trim().split('\n');
@@ -522,9 +413,6 @@ function parseHDIComponentsCSV(csvText) {
     const headers = parseCSVLine(lines[0]);
     const codeIndex = headers.indexOf('Country Code');
     const nameIndex = headers.indexOf('Country Name');
-    const groupIndex = headers.indexOf('HDI Group');
-    const regionIndex = headers.indexOf('Region');
-    const rankIndex = headers.indexOf('HDI Rank 2023');
 
     const metricYearColumns = HDI_METRIC_KEYS.reduce((acc, metric) => {
         const prefix = `${metric}_`;
@@ -547,11 +435,6 @@ function parseHDIComponentsCSV(csvText) {
         const name = (parts[nameIndex] || code).trim();
         if (!code || !name) continue;
 
-        const hdiGroup = (parts[groupIndex] || '').trim();
-        const hdiRegion = (parts[regionIndex] || '').trim();
-        const rankValue = parseFloat(parts[rankIndex]);
-        const hdiRank2023 = isNaN(rankValue) ? null : Math.round(rankValue);
-
         HDI_METRIC_KEYS.forEach(metric => {
             const values = {};
             metricYearColumns[metric].forEach(({ year, index }) => {
@@ -560,105 +443,14 @@ function parseHDIComponentsCSV(csvText) {
                 values[year] = raw && raw !== '..' && !isNaN(value) ? value : null;
             });
 
-            datasets[metric][code] = {
-                name,
-                values,
-                type: 'country',
-                scopeLabel: 'country',
-                hdiGroup,
-                hdiRegion,
-                hdiRank2023
-            };
+            datasets[metric][code] = { name, values };
         });
     }
 
     return datasets;
 }
 
-async function fetchOptionalText(url) {
-    try {
-        const response = await fetch(url);
-        if (!response.ok) return '';
-        return await response.text();
-    } catch (error) {
-        console.info(`Optional data file unavailable: ${url}`);
-        return '';
-    }
-}
 
-function tagWorldBankEntities() {
-    Object.values(state.rawData).forEach(dataset => {
-        Object.entries(dataset).forEach(([code, entry]) => {
-            if (!entry) return;
-            entry.type = AGGREGATE_CODES.has(code) ? 'aggregate' : 'country';
-            entry.scopeLabel = entry.type === 'aggregate' ? 'aggregate' : 'country';
-        });
-    });
-}
-
-function parsePopulationApiData(apiResponse) {
-    const data = {};
-    const rows = Array.isArray(apiResponse) ? apiResponse[1] : null;
-    if (!Array.isArray(rows)) return data;
-
-    rows.forEach(entry => {
-        const code = (entry.countryiso3code || '').trim();
-        const year = (entry.date || '').toString().trim();
-        if (!code || !year) return;
-
-        if (!data[code]) {
-            data[code] = {
-                name: entry.country?.value || code,
-                values: {},
-                type: AGGREGATE_CODES.has(code) ? 'aggregate' : 'country',
-                scopeLabel: AGGREGATE_CODES.has(code) ? 'aggregate' : 'country'
-            };
-        }
-
-        const value = entry.value;
-        data[code].values[year] = value === null || value === undefined ? null : Number(value);
-    });
-
-    return data;
-}
-
-function mergeStatePopulationData(csvText, targetPopulationData) {
-    const lines = csvText.trim().split('\n');
-    if (lines.length < 2) return;
-
-    const header = parseCSVLine(lines[0]);
-    const years = header.slice(1);
-
-    for (let i = 1; i < lines.length; i++) {
-        const line = lines[i];
-        if (!line.trim()) continue;
-
-        const parts = parseCSVLine(line);
-        if (parts.length < 2) continue;
-
-        const name = parts[0];
-        if (normalizeCountryName(name) === 'united states') continue;
-        const code = createStateCode(name);
-        const values = {};
-
-        for (let y = 0; y < years.length; y++) {
-            const valIdx = y + 1;
-            if (valIdx < parts.length) {
-                const val = parseFloat(parts[valIdx]);
-                values[years[y]] = isNaN(val) ? null : val;
-            }
-        }
-
-        targetPopulationData[code] = {
-            name,
-            values,
-            type: 'subdivision',
-            scopeLabel: 'U.S. state',
-            parentCode: 'USA'
-        };
-        state.subdivisionCodes.add(code);
-    }
-}
 
 function buildTotalGdpData(gdpPerCapitaData, populationData) {
     const totalData = {};
@@ -707,115 +499,74 @@ function getActiveMetric(view = state.currentView) {
     return view;
 }
 
-function getMetricYearRange(metric = getActiveMetric()) {
-    return isHdiMetric(metric) ?
-        { min: HDI_YEAR_START, max: HDI_YEAR_END } :
-        { min: FULL_YEAR_START, max: FULL_YEAR_END };
+function getMetricYears(metric = getActiveMetric()) {
+    const series = isHdiMetric(metric) ? state.rawData[metric] : {
+        gdp: state.gdpData,
+        growth: state.gdpData,
+        ppp: state.pppData,
+        ratio: state.rawData.gdpCurrent,
+        life_expectancy: state.lifeExpectancyData,
+        population: state.populationData
+    }[metric];
+    const available = new Set();
+    for (const code of getSelectableCodesForScope()) {
+        for (const year of Object.keys(series[code]?.values || {}).map(Number)) {
+            if (available.has(year) || year < FULL_YEAR_START) continue;
+            const value = state.currentView === 'map' && metric === 'growth' ?
+                getFiveYearGrowth(code, year) : getMetricValue(code, year, metric);
+            if (Number.isFinite(value)) available.add(year);
+        }
+    }
+    return [...available].sort((a, b) => a - b);
 }
 
-function clampYearToMetric(metric, year) {
-    const range = getMetricYearRange(metric);
-    return Math.max(range.min, Math.min(range.max, Number(year)));
+function setYearOptions(id, years, value) {
+    const select = document.getElementById(id);
+    select.replaceChildren(...years.map(year => new Option(year, year)));
+    select.value = value;
+    select.disabled = years.length < 2;
 }
 
-function syncYearControlsForView() {
-    const metric = getActiveMetric();
-    const range = getMetricYearRange(metric);
-    const yearStartInput = document.getElementById('yearStart');
-    const yearEndInput = document.getElementById('yearEnd');
+function syncYearControls() {
+    const years = getMetricYears();
+    const first = years[0] ?? FULL_YEAR_START;
+    const latest = years.at(-1) ?? FULL_YEAR_END;
 
-    state.yearStart = clampYearToMetric(metric, state.yearStart);
-    state.yearEnd = clampYearToMetric(metric, state.yearEnd);
-    if (state.yearStart >= state.yearEnd) {
-        state.yearStart = range.min;
-        state.yearEnd = range.max;
+    if (state.currentView === 'map') {
+        const previous = state.mapYearPreference ?? latest;
+        state.mapYear = years.findLast(year => year <= previous) ?? first;
+        setYearOptions('mapYear', years, state.mapYear);
+        document.getElementById('playBtn').disabled = years.length < 2;
+        return;
     }
 
-    if (yearStartInput) {
-        yearStartInput.min = range.min;
-        yearStartInput.max = range.max;
-        yearStartInput.value = state.yearStart;
-    }
-
-    if (yearEndInput) {
-        yearEndInput.min = range.min;
-        yearEndInput.max = range.max;
-        yearEndInput.value = state.yearEnd;
-    }
-
-    const startDisplay = document.getElementById('yearStartDisplay');
-    const endDisplay = document.getElementById('yearEndDisplay');
-    if (startDisplay) startDisplay.textContent = state.yearStart;
-    if (endDisplay) endDisplay.textContent = state.yearEnd;
-}
-
-function syncMapYearControlForMetric(metric = state.mapMetric) {
-    const range = getMetricYearRange(metric);
-    const mapYearInput = document.getElementById('mapYear');
-    state.mapYear = clampYearToMetric(metric, state.mapYear);
-
-    if (mapYearInput) {
-        mapYearInput.min = range.min;
-        mapYearInput.max = range.max;
-        mapYearInput.value = state.mapYear;
-    }
-
-    const mapYearDisplay = document.getElementById('mapYearDisplay');
-    if (mapYearDisplay) mapYearDisplay.textContent = state.mapYear;
-}
-
-function hasAnyCountryData(code) {
-    return state.rawData.gdpCurrent[code] ||
-        state.rawData.pppCurrent[code] ||
-        state.rawData.lifeExpectancy[code] ||
-        state.rawData.population[code] ||
-        state.rawData.hdi[code] ||
-        state.rawData.pppConversion[code];
+    const { period, start, end } = state.yearPreference;
+    state.yearEnd = years.findLast(year => year <= (end ?? latest)) ?? first;
+    const desiredStart = period === 'all' ? first : period ? state.yearEnd - period + 1 : (start ?? first);
+    state.yearStart = years.find(year => year >= desiredStart && year <= state.yearEnd) ?? state.yearEnd;
+    setYearOptions('yearStart', years, state.yearStart);
+    setYearOptions('yearEnd', years, state.yearEnd);
+    document.querySelectorAll('[data-period]').forEach(button => {
+        setPressed(button, button.dataset.period === String(period));
+        button.disabled = years.length < 2;
+    });
 }
 
 function getEntityMeta(code) {
-    const source =
-        state.rawData.gdpCurrent[code] ||
-        state.rawData.pppCurrent[code] ||
-        state.rawData.lifeExpectancy[code] ||
-        state.rawData.population[code] ||
-        state.rawData.hdi[code] ||
-        state.rawData.pppConversion[code];
-
-    if (!source) {
-        return { code, name: code, type: 'unknown', scopeLabel: 'data' };
-    }
-
-    const type = isSubdivisionCode(code) ? 'subdivision' : (AGGREGATE_CODES.has(code) ? 'aggregate' : 'country');
+    const source = state.rawData.gdpCurrent[code] || state.rawData.gdpConstant[code] ||
+        state.rawData.pppCurrent[code] || state.rawData.pppConstant[code] ||
+        state.rawData.lifeExpectancy[code] || state.rawData.population[code] || state.rawData.hdi[code];
+    const type = isSubdivisionCode(code) ? 'subdivision' : 'country';
     return {
-        code,
-        name: source.name || code,
-        type,
-        scopeLabel: type === 'subdivision' ? 'U.S. state' : (type === 'aggregate' ? 'aggregate' : 'country')
+        code, name: source?.name || code, type,
+        scopeLabel: type === 'subdivision' ? 'U.S. state' : 'Country or economy'
     };
 }
 
 function getSelectableCodesForScope(scope = state.entityScope) {
-    const countries = [...state.countryCodes].filter(hasAnyCountryData);
-    const subdivisions = [...state.subdivisionCodes].filter(code => state.rawData.gdpCurrent[code]);
-
-    if (scope === 'states') return subdivisions;
-    if (scope === 'all') return [...countries, ...subdivisions];
-    return countries;
-}
-
-function refreshSelectableEntities() {
-    const allCodes = [...new Set([...state.countryCodes, ...state.subdivisionCodes])];
-    state.allEntities = allCodes
-        .map(getEntityMeta)
-        .sort((a, b) => a.name.localeCompare(b.name));
-
-    state.countries = getSelectableCodesForScope()
-        .map(getEntityMeta)
-        .sort((a, b) => {
-            if (a.type !== b.type) return a.type === 'country' ? -1 : 1;
-            return a.name.localeCompare(b.name);
-        });
+    if (scope === 'states') return [...state.subdivisionCodes];
+    if (scope === 'all') return [...state.countryCodes, ...state.subdivisionCodes];
+    return [...state.countryCodes];
 }
 
 function escapeHTML(value) {
@@ -827,16 +578,6 @@ function escapeHTML(value) {
         .replace(/'/g, '&#39;');
 }
 
-function escapeRegExp(value) {
-    return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function getScopeEmptyLabel() {
-    return state.entityScope === 'states' ? 'U.S. State Overview' :
-        state.entityScope === 'all' ? 'Country and State Overview' :
-            'Country Overview';
-}
-
 function getDefaultCodesForScope(scope) {
     if (scope === 'states') return DEFAULT_STATE_CODES;
     if (scope === 'all') return [...DEFAULT_COUNTRY_CODES, ...DEFAULT_STATE_CODES.slice(0, 2)];
@@ -845,460 +586,353 @@ function getDefaultCodesForScope(scope) {
 
 function updateHeaderStats() {
     document.getElementById('countryCount').textContent = state.countryCodes.size;
-    const subdivisionCount = document.getElementById('subdivisionCount');
-    if (subdivisionCount) subdivisionCount.textContent = state.subdivisionCodes.size;
-}
-
-// ============================================
-// UI Controllers
-// ============================================
-
-function populateCountrySelector() {
-    const selector = document.getElementById('countrySelect');
-    selector.innerHTML = '';
-    state.countries.forEach(country => {
-        const option = document.createElement('option');
-        option.value = country.code;
-        option.textContent = country.type === 'subdivision' ? `${country.name} (${country.scopeLabel})` : country.name;
-        selector.appendChild(option);
-    });
+    document.getElementById('subdivisionCount').textContent = state.subdivisionCodes.size;
+    document.getElementById('yearRange').textContent = FULL_YEAR_START + '–' + FULL_YEAR_END;
 }
 
 function setupCountrySearch() {
-    const searchInput = document.getElementById('countrySearch');
+    const input = document.getElementById('countrySearch');
     const dropdown = document.getElementById('countrySearchDropdown');
-
-    if (!searchInput || !dropdown) return;
+    const aliases = { us: 'USA', uk: 'GBR', southkorea: 'KOR', russia: 'RUS', turkey: 'TUR', vietnam: 'VNM',
+        ivorycoast: 'CIV', egypt: 'EGY', czechrepublic: 'CZE', taiwan: 'TWN' };
+    const searchKey = value => normalizeCountryName(value).replaceAll(' ', '');
 
     let selectedIndex = -1;
 
-    searchInput.addEventListener('input', (e) => {
-        const query = e.target.value.toLowerCase().trim();
-        dropdown.innerHTML = '';
+    function close() {
+        dropdown.hidden = true;
+        input.setAttribute('aria-expanded', 'false');
+        input.removeAttribute('aria-activedescendant');
         selectedIndex = -1;
+    }
 
-        if (query.length < 1) {
-            dropdown.classList.remove('visible');
-            return;
-        }
-
-        const matches = state.countries.filter(c =>
-            c.name.toLowerCase().includes(query) ||
-            c.code.toLowerCase().includes(query)
-        ).slice(0, 10); // Limit to 10 results
-
-        if (matches.length === 0) {
-            dropdown.innerHTML = `<div class="search-no-results">No ${ENTITY_SCOPE_LABELS[state.entityScope].toLowerCase()} found</div>`;
-            dropdown.classList.add('visible');
-            return;
-        }
-
-        matches.forEach((country, idx) => {
-            const item = document.createElement('div');
-            item.className = 'search-result-item';
-            item.dataset.code = country.code;
-            item.dataset.index = idx;
-
-            const isSelected = state.selectedCountries.includes(country.code);
-            const typeLabel = country.type === 'subdivision' ? country.scopeLabel : country.code;
-            item.innerHTML = `
-                <span class="search-result-name">${highlightMatch(country.name, query)}</span>
-                <span class="search-result-code">${country.code}</span>
-                <span class="search-result-type">${escapeHTML(typeLabel)}</span>
-                ${isSelected ? '<span class="search-result-added">Added</span>' : ''}
-            `;
-
-            item.addEventListener('click', () => {
-                addCountryFromSearch(country.code);
-                searchInput.value = '';
-                dropdown.classList.remove('visible');
-            });
-
-            dropdown.appendChild(item);
-        });
-
-        dropdown.classList.add('visible');
-    });
-
-    // Keyboard navigation
-    searchInput.addEventListener('keydown', (e) => {
-        const items = dropdown.querySelectorAll('.search-result-item');
-
-        if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            selectedIndex = Math.min(selectedIndex + 1, items.length - 1);
-            updateSelectedItem(items, selectedIndex);
-        } else if (e.key === 'ArrowUp') {
-            e.preventDefault();
-            selectedIndex = Math.max(selectedIndex - 1, 0);
-            updateSelectedItem(items, selectedIndex);
-        } else if (e.key === 'Enter') {
-            e.preventDefault();
-            if (selectedIndex >= 0 && items[selectedIndex]) {
-                const code = items[selectedIndex].dataset.code;
-                addCountryFromSearch(code);
-                searchInput.value = '';
-                dropdown.classList.remove('visible');
+    function renderResults() {
+        const query = searchKey(input.value);
+        const matches = [];
+        for (const place of state.countries) {
+            if (state.selectedCountries.includes(place.code)) continue;
+            const name = searchKey(place.name);
+            const code = searchKey(place.code);
+            if (!query || code === query || name.includes(query) || code.includes(query) || aliases[query] === place.code) {
+                const score = code === query || name === query || aliases[query] === place.code ? 0 : name.startsWith(query) ? 1 : 2;
+                matches.push({ place, score });
             }
-        } else if (e.key === 'Escape') {
-            dropdown.classList.remove('visible');
-            searchInput.blur();
         }
-    });
-
-    // Close dropdown when clicking outside
-    document.addEventListener('click', (e) => {
-        if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
-            dropdown.classList.remove('visible');
-        }
-    });
-}
-
-function updateSelectedItem(items, selectedIndex) {
-    items.forEach((item, idx) => {
-        item.classList.toggle('selected', idx === selectedIndex);
-    });
-}
-
-function highlightMatch(text, query) {
-    const safeText = escapeHTML(text);
-    const safeQuery = escapeRegExp(escapeHTML(query));
-    const regex = new RegExp(`(${safeQuery})`, 'gi');
-    return safeText.replace(regex, '<mark>$1</mark>');
-}
-
-function addCountryFromSearch(code) {
-    if (!state.selectedCountries.includes(code)) {
-        state.selectedCountries.push(code);
-        updateCountryChips();
-        updateVisualization();
-        updateInsights();
-    }
-}
-
-function setControlVisibility(element, isVisible) {
-    if (!element) return;
-    element.classList.toggle('control-hidden', !isVisible);
-    element.querySelectorAll('button, input, select').forEach(control => {
-        control.disabled = !isVisible;
-    });
-}
-
-function setControlEnabled(element, isEnabled) {
-    if (!element) return;
-    element.classList.toggle('control-muted', !isEnabled);
-    element.querySelectorAll('button, input, select').forEach(control => {
-        control.disabled = !isEnabled;
-    });
-}
-
-function setHDIMetricSelectVisibility(isVisible) {
-    const select = document.getElementById('hdiMetricSelect');
-    if (!select) return;
-    select.classList.toggle('is-hidden', !isVisible);
-    select.disabled = !isVisible;
-    select.value = state.hdiMetric;
-}
-
-function setEntityScope(scope) {
-    state.entityScope = scope;
-    document.querySelectorAll('[data-scope]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.scope === scope);
-    });
-
-    refreshSelectableEntities();
-    populateCountrySelector();
-
-    if (scope !== 'all') {
-        const allowedCodes = new Set(getSelectableCodesForScope(scope));
-        const selectedInScope = state.selectedCountries.filter(code => allowedCodes.has(code));
-        state.selectedCountries = selectedInScope.length ?
-            selectedInScope :
-            getDefaultCodesForScope(scope).filter(code => allowedCodes.has(code));
-        updateCountryChips();
-    }
-
-    const searchInput = document.getElementById('countrySearch');
-    if (searchInput) {
-        searchInput.placeholder = scope === 'states' ?
-            'Type to search U.S. states...' :
-            scope === 'all' ?
-                'Type to search countries or states...' :
-                'Type to search countries...';
-        searchInput.value = '';
-    }
-
-    const dropdown = document.getElementById('countrySearchDropdown');
-    if (dropdown) dropdown.classList.remove('visible');
-
-    updateDataTable();
-}
-
-function ensureCountryOnlySelection() {
-    if (state.entityScope === 'states') {
-        state.entityScope = 'countries';
-        document.querySelectorAll('[data-scope]').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.scope === 'countries');
+        matches.sort((a, b) => a.score - b.score);
+        const options = matches.slice(0, 10).map(({ place }, index) => {
+            const option = document.createElement('div');
+            option.className = 'search-result-item';
+            option.id = 'place-option-' + index;
+            option.dataset.code = place.code;
+            option.setAttribute('role', 'option');
+            option.setAttribute('aria-selected', 'false');
+            const name = document.createElement('span');
+            const hint = document.createElement('span');
+            name.textContent = place.name;
+            hint.textContent = place.type === 'subdivision' ? 'U.S. state' : place.code;
+            hint.className = 'search-result-code';
+            option.append(name, hint);
+            return option;
         });
-        refreshSelectableEntities();
-        populateCountrySelector();
-
-        const searchInput = document.getElementById('countrySearch');
-        if (searchInput) {
-            searchInput.placeholder = 'Type to search countries...';
-            searchInput.value = '';
+        if (!options.length) {
+            const message = document.createElement('div');
+            message.className = 'search-no-results';
+            message.setAttribute('role', 'status');
+            message.textContent = query ? 'No new places match your search.' : 'All matching places have been added.';
+            options.push(message);
         }
+        dropdown.replaceChildren(...options);
+        input.removeAttribute('aria-activedescendant');
+        selectedIndex = -1;
+        dropdown.hidden = false;
+        input.setAttribute('aria-expanded', 'true');
     }
 
-    const selectedCountriesOnly = state.selectedCountries.filter(code => isCountryCode(code));
-    if (selectedCountriesOnly.length !== state.selectedCountries.length) {
-        state.selectedCountries = selectedCountriesOnly.length ?
-            selectedCountriesOnly :
-            getDefaultCodesForScope('countries').filter(code => isCountryCode(code));
-        updateCountryChips();
+    function choose(option) {
+        addCountryFromSearch(option.dataset.code);
+        input.value = '';
+        close();
     }
+
+    input.addEventListener('focus', renderResults);
+    input.addEventListener('click', () => { if (dropdown.hidden) renderResults(); });
+    input.addEventListener('input', renderResults);
+    input.addEventListener('blur', close);
+    dropdown.addEventListener('pointerdown', event => {
+        if (event.target.closest('[role="option"]')) event.preventDefault();
+    });
+    dropdown.addEventListener('click', event => {
+        const option = event.target.closest('[role="option"]');
+        if (option) choose(option);
+    });
+    input.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !dropdown.hidden) {
+            event.preventDefault();
+            close();
+        }
+        if (['ArrowDown', 'ArrowUp'].includes(event.key)) {
+            if (dropdown.hidden) renderResults();
+            const options = [...dropdown.querySelectorAll('[role="option"]')];
+            if (!options.length) return;
+            event.preventDefault();
+            const shift = event.key === 'ArrowDown' ? 1 : -1;
+            selectedIndex = selectedIndex === -1 && shift === -1 ? options.length - 1 :
+                Math.max(0, Math.min(selectedIndex + shift, options.length - 1));
+            options.forEach((option, index) => {
+                option.classList.toggle('selected', index === selectedIndex);
+                option.setAttribute('aria-selected', String(index === selectedIndex));
+            });
+            input.setAttribute('aria-activedescendant', options[selectedIndex].id);
+            options[selectedIndex].scrollIntoView({ block: 'nearest' });
+        }
+        if (event.key === 'Enter' && !dropdown.hidden) {
+            const option = dropdown.querySelectorAll('[role="option"]')[Math.max(0, selectedIndex)];
+            if (option) {
+                event.preventDefault();
+                choose(option);
+            }
+        }
+    });
+}
+
+function setPressed(button, active) {
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+}
+
+function syncScope(scope) {
+    if (state.countries.length) state.selectionsByScope.set(state.entityScope, state.selectedCountries);
+    state.entityScope = scope;
+    const allowedCodes = new Set(getSelectableCodesForScope());
+    state.selectedCountries = [...(state.selectionsByScope.get(scope) || getDefaultCodesForScope(scope))]
+        .filter(code => allowedCodes.has(code));
+    state.countries = [...allowedCodes].map(getEntityMeta).sort((a, b) => a.name.localeCompare(b.name));
+    const search = document.getElementById('countrySearch');
+    search.value = '';
+    search.placeholder = {
+        countries: 'Find a country…',
+        states: 'Find a U.S. state…',
+        all: 'Find a country or state…'
+    }[scope];
 }
 
 function updateCountryChips() {
     const container = document.getElementById('selectedCountries');
-    container.innerHTML = '';
-
-    state.selectedCountries.forEach(code => {
-        const country = getEntityMeta(code);
-        if (!country) return;
-
+    container.replaceChildren(...state.selectedCountries.map((code, index) => {
+        const { name } = getEntityMeta(code);
         const chip = document.createElement('div');
+        const remove = document.createElement('button');
         chip.className = 'country-chip';
-        chip.innerHTML = `
-            <span>${escapeHTML(country.name)}</span>
-            <small>${escapeHTML(country.scopeLabel)}</small>
-            <button data-code="${code}">✕</button>
-        `;
-
-        chip.querySelector('button').addEventListener('click', () => {
+        remove.textContent = '×';
+        remove.setAttribute('aria-label', 'Remove ' + name);
+        remove.addEventListener('click', () => {
             removeCountry(code);
+            const buttons = container.querySelectorAll('button');
+            (buttons[Math.min(index, buttons.length - 1)] || document.getElementById('countrySearch')).focus();
         });
+        chip.append(createSeriesDot(colorForIndex(index)), document.createTextNode(name), remove);
+        return chip;
+    }));
+    document.getElementById('clearSelection').disabled = state.selectedCountries.length === 0;
+    document.getElementById('selectionStatus').textContent = state.selectedCountries.length + ' places selected';
+    document.getElementById('exportData').disabled = state.selectedCountries.length === 0;
+}
 
-        container.appendChild(chip);
-    });
+function createSeriesDot(color) {
+    const dot = document.createElement('span');
+    dot.className = 'series-dot';
+    dot.style.setProperty('--series-color', color);
+    dot.setAttribute('aria-hidden', 'true');
+    return dot;
 }
 
 function setupEventListeners() {
-    // View Mode Buttons
-    const viewBtns = document.querySelectorAll('.view-btn[data-view]');
-    viewBtns.forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            viewBtns.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            state.currentView = btn.dataset.view;
+    const filters = document.querySelector('.filters');
+    const filterToggle = document.getElementById('toggleFilters');
+    filterToggle.addEventListener('click', () => {
+        const expanded = filters.classList.toggle('is-expanded');
+        filterToggle.setAttribute('aria-expanded', String(expanded));
+        filterToggle.textContent = expanded ? 'Hide filters' : 'Show filters';
+    });
 
-            if (state.currentView === 'map' || state.currentView === 'hdi') {
-                ensureCountryOnlySelection();
-            }
-            syncYearControlsForView();
-            syncMapYearControlForMetric();
-
-            // Toggle containers
-            if (state.currentView === 'map') {
-                document.getElementById('chartContainer').style.display = 'none';
-                document.getElementById('mapContainer').style.display = 'block';
-                document.getElementById('dataTableContainer').style.display = 'none';
-                document.getElementById('globalRankingsContainer').style.display = 'block';
-            } else {
-                document.getElementById('chartContainer').style.display = 'block';
-                document.getElementById('mapContainer').style.display = 'none';
-                document.getElementById('dataTableContainer').style.display = 'block';
-                document.getElementById('globalRankingsContainer').style.display = 'none';
-            }
-
-            setControlVisibility(document.getElementById('mapYearControl'), state.currentView === 'map');
-            setControlEnabled(document.getElementById('gdpModeControl'), state.currentView === 'gdp');
-            setControlEnabled(document.getElementById('scopeControl'), !['map', 'hdi'].includes(state.currentView));
-            setHDIMetricSelectVisibility(state.currentView === 'hdi');
-
-            // Handle Price Type Restrictions
-            const priceBtns = document.querySelectorAll('[data-price]');
-            if (['ratio', 'hdi', 'life_expectancy', 'population'].includes(state.currentView)) {
-                // These indicators don't use price types.
-                if (state.currentView === 'ratio') setPriceType('current');
-                priceBtns.forEach(b => b.classList.add('disabled'));
-                priceBtns.forEach(b => b.disabled = true);
-            } else {
-                priceBtns.forEach(b => b.classList.remove('disabled'));
-                priceBtns.forEach(b => b.disabled = false);
-            }
-
-            updateVisualization();
-            // Update insights to reflect current view's data source
-            updateInsights();
+    document.querySelectorAll('[data-view]').forEach(button => {
+        button.addEventListener('click', () => {
+            if (state.currentView === button.dataset.view) return;
+            if (state.isPlaying) togglePlay();
+            state.currentView = button.dataset.view;
+            refreshView();
         });
     });
 
-    document.querySelectorAll('[data-scope]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            setEntityScope(btn.dataset.scope);
-            updateVisualization();
-            updateInsights();
+    document.querySelectorAll('[data-scope]').forEach(button => {
+        button.addEventListener('click', () => {
+            state.chartScope = button.dataset.scope;
+            refreshView();
+        });
+    });
+    document.querySelectorAll('[data-price]').forEach(button => {
+        button.addEventListener('click', () => {
+            state.priceType = button.dataset.price;
+            refreshView();
+        });
+    });
+    document.querySelectorAll('[data-gdp-mode]').forEach(button => {
+        button.addEventListener('click', () => {
+            state.gdpMode = button.dataset.gdpMode;
+            refreshView();
         });
     });
 
-    // Price Type Buttons
-    document.querySelectorAll('[data-price]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            if (state.currentView === 'ratio') return; // Prevent change in PLI mode
-            const type = btn.dataset.price;
-            setPriceType(type);
-        });
+    document.getElementById('hdiMetricSelect').addEventListener('change', event => {
+        state.hdiMetric = event.target.value;
+        refreshView();
     });
-
-    // GDP Mode Buttons
-    document.querySelectorAll('[data-gdp-mode]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const mode = btn.dataset.gdpMode;
-            setGdpMode(mode);
-        });
-    });
-
-    const hdiMetricSelect = document.getElementById('hdiMetricSelect');
-    if (hdiMetricSelect) {
-        hdiMetricSelect.addEventListener('change', (e) => {
-            state.hdiMetric = e.target.value;
-            syncYearControlsForView();
-            updateVisualization();
-            updateInsights();
-        });
+    function changeYear(isStart) {
+        let start = Number(document.getElementById('yearStart').value);
+        let end = Number(document.getElementById('yearEnd').value);
+        if (isStart) end = Math.max(start, end);
+        else start = Math.min(start, end);
+        state.yearPreference = { period: null, start, end };
+        saveSettings();
+        refreshView();
     }
-
-    // Country Selector
-    document.getElementById('countrySelect').addEventListener('change', (e) => {
-        const options = e.target.selectedOptions;
-        Array.from(options).forEach(opt => {
-            if (!state.selectedCountries.includes(opt.value)) {
-                state.selectedCountries.push(opt.value);
-            }
+    document.getElementById('yearStart').addEventListener('change', () => changeYear(true));
+    document.getElementById('yearEnd').addEventListener('change', () => changeYear(false));
+    document.querySelectorAll('[data-period]').forEach(button => {
+        button.addEventListener('click', () => {
+            state.yearPreference = { period: Number(button.dataset.period) || 'all', start: null, end: null };
+            saveSettings();
+            refreshView();
         });
-        updateCountryChips();
-        updateVisualization();
+    });
+
+    document.getElementById('mapYear').addEventListener('change', event => {
+        if (state.isPlaying) togglePlay();
+        state.mapYear = state.mapYearPreference = Number(event.target.value);
+        renderMap();
         updateInsights();
     });
-
-    // Year Sliders
-    const yearStart = document.getElementById('yearStart');
-    const yearEnd = document.getElementById('yearEnd');
-
-    yearStart.addEventListener('input', (e) => {
-        const range = getMetricYearRange(getActiveMetric());
-        state.yearStart = parseInt(e.target.value);
-        if (state.yearStart >= state.yearEnd) {
-            state.yearEnd = Math.min(range.max, state.yearStart + 1);
-            yearEnd.value = state.yearEnd;
-            document.getElementById('yearEndDisplay').textContent = state.yearEnd;
-        }
-        document.getElementById('yearStartDisplay').textContent = state.yearStart;
-        saveSettings();
-        updateVisualization();
-        updateInsights();
-    });
-
-    yearEnd.addEventListener('input', (e) => {
-        const range = getMetricYearRange(getActiveMetric());
-        state.yearEnd = parseInt(e.target.value);
-        if (state.yearEnd <= state.yearStart) {
-            state.yearStart = Math.max(range.min, state.yearEnd - 1);
-            yearStart.value = state.yearStart;
-            document.getElementById('yearStartDisplay').textContent = state.yearStart;
-        }
-        document.getElementById('yearEndDisplay').textContent = state.yearEnd;
-        saveSettings();
-        updateVisualization();
-        updateInsights();
-    });
-
-    // Map Controls
-    document.getElementById('mapYear').addEventListener('input', (e) => {
-        state.mapYear = parseInt(e.target.value);
-        document.getElementById('mapYearDisplay').textContent = state.mapYear;
-        if (state.currentView === 'map') renderMap();
-    });
-
     document.getElementById('playBtn').addEventListener('click', togglePlay);
+    document.getElementById('retryMap').addEventListener('click', () => {
+        state.mapFailed = false;
+        renderMap();
+    });
 
-    // Header Stats
-    updateHeaderStats();
+    document.getElementById('clearSelection').addEventListener('click', () => {
+        state.selectedCountries = [];
+        updateVisualization();
+        document.getElementById('countrySearch').focus();
+    });
+    document.getElementById('resetFilters').addEventListener('click', () => {
+        if (state.isPlaying) togglePlay();
+        state.chartScope = 'countries';
+        state.selectionsByScope.clear();
+        state.selectedCountries = getDefaultCodesForScope('countries').filter(isCountryCode);
+        state.entityScope = 'countries';
+        syncScope('countries');
+        state.priceType = 'constant';
+        state.gdpMode = 'per_capita';
+        state.hdiMetric = 'hdi';
+        state.mapMetric = 'gdp';
+        state.mapYearPreference = null;
+        state.yearPreference = { period: 25, start: null, end: null };
+        state.hiddenSeries.clear();
+        rankingsSearchQuery = '';
+        rankingsSortField = 'rank';
+        rankingsSortAsc = true;
+        document.getElementById('rankingSearch').value = '';
+        saveSettings();
+        refreshView();
+    });
 
-    // Download/Action Buttons
     document.getElementById('downloadChart').addEventListener('click', downloadChart);
-    document.getElementById('resetZoom').addEventListener('click', () => state.chart && state.chart.resetZoom());
+    document.getElementById('resetZoom').addEventListener('click', () => {
+        state.chart?.resetZoom?.();
+        document.getElementById('resetZoom').hidden = true;
+        document.getElementById('downloadChart').focus();
+    });
     document.getElementById('exportData').addEventListener('click', exportToCSV);
 
-    // Theme Toggle
-    const themeToggle = document.getElementById('themeToggle');
-    themeToggle.addEventListener('click', () => {
-        const root = document.documentElement;
-        const isDark = root.classList.contains('dark-mode');
-        const isLight = root.classList.contains('light-mode');
-
-        if (isDark) {
-            root.classList.remove('dark-mode');
-            root.classList.add('light-mode');
-            localStorage.setItem('theme', 'light');
-        } else if (isLight) {
-            root.classList.remove('light-mode');
-            root.classList.add('dark-mode');
-            localStorage.setItem('theme', 'dark');
-        } else {
-            // System preference - toggle to opposite
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            if (prefersDark) {
-                root.classList.add('light-mode');
-                localStorage.setItem('theme', 'light');
-            } else {
-                root.classList.add('dark-mode');
-                localStorage.setItem('theme', 'dark');
-            }
-        }
-        // Re-render chart with new colors
-        if (state.currentView !== 'map') {
-            renderChart();
-        } else {
-            renderMap();
-        }
+    document.getElementById('themeToggle').addEventListener('click', () => {
+        storePreference('theme', document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+        applyTheme();
+        updateVisualization();
     });
+    prefersDark.addEventListener('change', () => {
+        applyTheme();
+        updateVisualization();
+    });
+}
 
-    // Restore saved theme preference
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark') {
-        document.documentElement.classList.add('dark-mode');
-    } else if (savedTheme === 'light') {
-        document.documentElement.classList.add('light-mode');
+function refreshView() {
+    const view = state.currentView;
+    const isMap = view === 'map';
+    const countryOnly = isMap || view === 'hdi';
+    const scope = countryOnly ? 'countries' : state.chartScope;
+    if (state.entityScope !== scope) syncScope(scope);
+
+    const hidden = {
+        scopeControl: countryOnly,
+        chartYearControl: isMap,
+        mapYearControl: !isMap,
+        mapMetricControl: !isMap,
+        hdiMetricControl: view !== 'hdi',
+        priceControl: !['gdp', 'ppp', 'compare', 'growth'].includes(getActiveMetric()),
+        gdpModeControl: view !== 'gdp',
+        chartContainer: isMap,
+        mapContainer: !isMap,
+        dataTableContainer: isMap,
+        globalRankingsContainer: !isMap
+    };
+    for (const [id, hide] of Object.entries(hidden)) document.getElementById(id).hidden = hide;
+    const values = { view, scope, price: state.priceType, 'gdp-mode': state.gdpMode };
+    for (const [attribute, value] of Object.entries(values)) {
+        document.querySelectorAll('[data-' + attribute + ']').forEach(button => {
+            setPressed(button, button.getAttribute('data-' + attribute) === value);
+        });
     }
+    document.getElementById('rankingMetric').value = state.mapMetric;
+    document.getElementById('hdiMetricSelect').value = state.hdiMetric;
+    document.getElementById('priceNote').textContent = state.priceType === 'constant' ?
+        'Adjusted for inflation.' : 'Uses prices from each year.';
+
+    updateActiveData();
+    syncYearControls();
+    updateVisualization();
+}
+
+function addCountryFromSearch(code) {
+    if (state.selectedCountries.includes(code)) return;
+    state.selectedCountries.push(code);
+    state.hiddenSeries.delete(code);
+    updateVisualization();
 }
 
 function removeCountry(code) {
-    state.selectedCountries = state.selectedCountries.filter(c => c !== code);
-    updateCountryChips();
+    state.selectedCountries = state.selectedCountries.filter(selected => selected !== code);
+    state.hiddenSeries.delete(code);
     updateVisualization();
-    updateInsights();
 }
 
 function togglePlay() {
-    const btn = document.getElementById('playBtn');
-    if (state.isPlaying) {
+    const button = document.getElementById('playBtn');
+    state.isPlaying = !state.isPlaying;
+    button.querySelector('use').setAttribute('href', state.isPlaying ? '#icon-pause' : '#icon-play');
+    button.querySelector('span').textContent = state.isPlaying ? 'Pause' : 'Play';
+    if (!state.isPlaying) {
         clearInterval(state.playInterval);
-        btn.innerHTML = '<svg class="btn-icon"><use href="#icon-play"></use></svg><span>Play</span>';
-        state.isPlaying = false;
-    } else {
-        btn.innerHTML = '<svg class="btn-icon"><use href="#icon-pause"></use></svg><span>Pause</span>';
-        state.isPlaying = true;
-        state.playInterval = setInterval(() => {
-            const range = getMetricYearRange(state.mapMetric);
-            state.mapYear++;
-            if (state.mapYear > range.max) state.mapYear = range.min;
-            document.getElementById('mapYear').value = state.mapYear;
-            document.getElementById('mapYearDisplay').textContent = state.mapYear;
-            renderMap();
-        }, 800);
+        return;
     }
+
+    const yearInput = document.getElementById('mapYear');
+    const advance = () => {
+        yearInput.selectedIndex = (yearInput.selectedIndex + 1) % yearInput.options.length;
+        state.mapYear = state.mapYearPreference = Number(yearInput.value);
+        renderMap();
+        updateInsights();
+    };
+    advance();
+    state.playInterval = setInterval(advance, 800);
 }
 
 // ============================================
@@ -1306,78 +940,59 @@ function togglePlay() {
 // ============================================
 
 function updateVisualization() {
-    updateActiveData();
-
+    updateCountryChips();
     if (state.currentView === 'map') {
         renderMap();
-        return;
+    } else {
+        renderChart();
+        updateDataTable();
     }
-
-    renderChart();
-    updateDataTable();
-}
-
-function getSeriesForView(view = state.currentView) {
-    switch (view) {
-        case 'ppp':
-            return state.pppData;
-        case 'hdi':
-            return state.rawData[state.hdiMetric] || {};
-        case 'life_expectancy':
-            return state.lifeExpectancyData;
-        case 'population':
-            return state.populationData;
-        case 'ratio':
-        case 'compare':
-        case 'growth':
-        case 'gdp':
-        default:
-            return state.gdpData;
-    }
+    updateInsights();
 }
 
 function getMetricLabel(metric = state.currentView) {
     if (isHdiMetric(metric)) return HDI_METRICS[metric].label;
-
-    switch (metric) {
-        case 'gdp':
-            return state.gdpMode === 'total' ?
-                (state.priceType === 'current' ? 'GDP (Current US$)' : 'GDP (Constant 2015 US$)') :
-                (state.priceType === 'current' ? 'GDP per Capita (Current US$)' : 'GDP per Capita (Constant 2015 US$)');
-        case 'ppp':
-            return state.priceType === 'current' ?
-                'GDP per Capita, PPP (Current International $)' :
-                'GDP per Capita, PPP (Constant 2021 International $)';
-        case 'ratio':
-            return 'Price Level Index (GDP / PPP)';
-        case 'life_expectancy':
-            return 'Life Expectancy at Birth';
-        case 'population':
-            return 'Population';
-        case 'growth':
-            return 'GDP per Capita Annual Growth';
-        default:
-            return VIEW_LABELS[metric] || 'Indicator';
-    }
+    return {
+        gdp: isTotalGdp() ? 'Total GDP' : 'GDP per capita',
+        ppp: 'GDP per capita (PPP)',
+        compare: 'GDP vs. PPP per capita',
+        ratio: 'Price level index',
+        life_expectancy: 'Life expectancy at birth',
+        population: 'Population',
+        growth: state.currentView === 'map' ? 'GDP per capita growth over 5 years' : 'Annual GDP per capita growth'
+    }[metric];
 }
 
-function getYAxisLabel(metric = state.currentView) {
+function getYAxisLabel(metric) {
     if (isHdiMetric(metric)) return HDI_METRICS[metric].yAxis;
+    const current = getPriceType() === 'current';
+    const hasStates = state.entityScope !== 'countries';
+    const dollarLabel = current ? 'Current US$' : hasStates ? 'Constant 2017 US$' : 'Constant 2015 US$';
+    return {
+        gdp: dollarLabel,
+        ppp: current ? 'Current international $' : 'Constant 2021 international $',
+        compare: current ? 'Current US$ and international $' : dollarLabel + ' and constant 2021 international $',
+        ratio: 'Current GDP divided by PPP',
+        life_expectancy: 'Years',
+        population: 'People',
+        growth: current ? 'Nominal growth (%)' : 'Real growth (%)'
+    }[metric];
+}
 
-    switch (metric) {
-        case 'ppp':
-            return 'International $';
-        case 'ratio':
-            return 'Index';
-        case 'life_expectancy':
-            return 'Years';
-        case 'population':
-            return 'People';
-        case 'growth':
-            return '% change';
-        default:
-            return 'USD';
+function getChartContext(metric) {
+    const sources = state.entityScope === 'all' ? 'World Bank and U.S. sources' :
+        state.entityScope === 'states' ? (metric === 'life_expectancy' ? 'CDC / NCHS' : 'BEA') :
+            (isHdiMetric(metric) ? 'UNDP' : 'World Bank');
+    const years = state.yearStart === state.yearEnd ? String(state.yearStart) :
+        state.yearStart + '–' + state.yearEnd;
+    const units = state.entityScope === 'all' && ['gdp', 'compare'].includes(metric) && state.priceType === 'constant' ?
+        'Constant US$ (2015 for economies, 2017 for states)' + (metric === 'compare' ? ' and 2021 international $' : '') :
+        getYAxisLabel(metric);
+    const details = [years, units, sources];
+    if (state.entityScope !== 'countries' && ['ppp', 'ratio', 'compare'].includes(metric)) {
+        details.push('State PPP uses regional prices');
     }
+    return details.join(' · ');
 }
 
 function formatMetricValue(value, metric = state.currentView, options = {}) {
@@ -1442,256 +1057,143 @@ function getMetricPeriodChange(code, startYear, endYear, metric = state.currentV
 }
 
 function renderChart() {
-    const ctx = document.getElementById('mainChart').getContext('2d');
-    const years = [];
-    for (let i = state.yearStart; i <= state.yearEnd; i++) years.push(i);
-
-    let datasets = [];
+    const canvas = document.getElementById('mainChart');
+    const years = Array.from({ length: state.yearEnd - state.yearStart + 1 }, (_, index) => state.yearStart + index);
     const activeMetric = getActiveMetric();
-    let title = getMetricLabel(activeMetric);
-    let yAxisLabel = getYAxisLabel(activeMetric);
+    const comparison = state.currentView === 'compare';
+    const datasets = state.selectedCountries.flatMap((code, index) => {
+        const name = getEntityMeta(code).name;
+        const color = colorForIndex(index);
+        const metrics = comparison ? ['gdp', 'ppp'] : [activeMetric];
+        return metrics.map(metric => {
+            const data = years.map(year => getMetricValue(code, year, metric));
+            return {
+                code, name, metric, data,
+                label: name + (comparison ? (metric === 'gdp' ? ' (USD)' : ' (PPP)') : ''),
+                borderColor: color,
+                backgroundColor: color,
+                borderDash: comparison && metric === 'gdp' ? [6, 4] : [],
+                borderWidth: 2,
+                hidden: state.hiddenSeries.has(code),
+                pointRadius: ({ dataIndex }) => Number.isFinite(data[dataIndex]) &&
+                    !Number.isFinite(data[dataIndex - 1]) && !Number.isFinite(data[dataIndex + 1]) ? 3 : 0,
+                pointHoverRadius: 5,
+                spanGaps: false,
+                tension: 0
+            };
+        }).filter(dataset => dataset.data.some(Number.isFinite));
+    });
 
-    switch (state.currentView) {
-        case 'gdp':
-            datasets = createDatasets(state.gdpData, years);
-            break;
-        case 'ppp':
-            datasets = createDatasets(state.pppData, years);
-            break;
-        case 'ratio':
-            datasets = createRatioDatasets(years);
-            break;
-        case 'hdi':
-            datasets = createDatasets(state.rawData[state.hdiMetric] || {}, years);
-            break;
-        case 'compare':
-            title = 'GDP vs PPP Comparison';
-            yAxisLabel = 'USD / International $';
-            datasets = createComparisonDatasets(years);
-            break;
-        case 'life_expectancy':
-            datasets = createDatasets(state.lifeExpectancyData, years);
-            break;
-        case 'population':
-            datasets = createDatasets(state.populationData, years);
-            break;
-        case 'growth':
-            datasets = createGrowthDatasets(years);
-            break;
+    document.getElementById('chartTitle').textContent = getMetricLabel(comparison ? 'compare' : activeMetric);
+    document.getElementById('chartContext').textContent = getChartContext(comparison ? 'compare' : activeMetric);
+    document.getElementById('resetZoom').hidden = true;
+
+    state.chart?.destroy();
+    state.chart = null;
+    const empty = document.getElementById('chartEmpty');
+    const unavailable = typeof Chart === 'undefined';
+    empty.hidden = datasets.length > 0 && !unavailable;
+    canvas.hidden = !empty.hidden;
+    document.getElementById('downloadChart').disabled = !empty.hidden;
+    document.getElementById('seriesGuide').hidden = !comparison || !empty.hidden;
+    if (!empty.hidden) {
+        empty.textContent = unavailable ? 'The chart could not load. You can still use the data table below.' :
+            state.selectedCountries.length ? 'There are no observations for these places in the selected years.' :
+                'Add a place to start comparing trends.';
+        document.getElementById('chartSeries').replaceChildren();
+        return;
     }
 
-    document.getElementById('chartTitle').textContent = title;
+    renderChartSeries(datasets);
+    const styles = getComputedStyle(document.documentElement);
+    const theme = name => styles.getPropertyValue(name).trim();
+    const showReset = () => { document.getElementById('resetZoom').hidden = false; };
 
-    if (state.chart) state.chart.destroy();
-
-    state.chart = new Chart(ctx, {
+    state.chart = new Chart(canvas, {
         type: 'line',
         data: { labels: years, datasets },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            interaction: {
-                mode: 'index',
-                intersect: false,
-            },
+            animation: prefersReducedMotion.matches ? false : { duration: 180 },
+            interaction: { mode: 'index', intersect: false },
             plugins: {
-                legend: {
-                    position: 'bottom',
-                    labels: {
-                        color: getComputedStyle(document.documentElement).getPropertyValue('--chart-text').trim() || '#6b7280',
-                        font: { family: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif', size: 12 },
-                        usePointStyle: true,
-                        padding: 16
-                    }
-                },
+                legend: { display: false },
                 tooltip: {
-                    backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--chart-tooltip-bg').trim() || '#1f2937',
-                    titleColor: getComputedStyle(document.documentElement).getPropertyValue('--chart-tooltip-text').trim() || '#ffffff',
-                    bodyColor: getComputedStyle(document.documentElement).getPropertyValue('--chart-tooltip-text').trim() || '#e5e7eb',
-                    borderColor: getComputedStyle(document.documentElement).getPropertyValue('--chart-border').trim() || '#374151',
-                    borderWidth: 1,
+                    backgroundColor: theme('--chart-tooltip-bg'),
+                    titleColor: theme('--chart-tooltip-text'),
+                    bodyColor: theme('--chart-tooltip-text'),
                     padding: 12,
-                    cornerRadius: 6,
                     callbacks: {
-                        label: (context) => {
-                            let label = context.dataset.label || '';
-                            if (label) label += ': ';
-                            if (context.parsed.y !== null) {
-                                label += formatMetricValue(context.parsed.y, activeMetric);
-                            }
-                            return label;
-                        }
+                        label: context => context.dataset.label + ' · ' +
+                            formatMetricValue(context.parsed.y, context.dataset.metric)
                     }
                 },
                 zoom: {
                     zoom: {
-                        wheel: { enabled: true },
+                        wheel: { enabled: true, modifierKey: 'ctrl' },
                         pinch: { enabled: true },
-                        mode: 'xy',
+                        mode: 'x',
+                        onZoomComplete: showReset
                     },
-                    pan: { enabled: true, mode: 'xy' }
+                    pan: { enabled: true, mode: 'x', modifierKey: 'shift', onPanComplete: showReset }
                 }
             },
             scales: {
                 x: {
-                    grid: { color: getComputedStyle(document.documentElement).getPropertyValue('--chart-grid').trim() || '#f3f4f6' },
-                    ticks: { color: getComputedStyle(document.documentElement).getPropertyValue('--chart-text').trim() || '#6b7280', font: { size: 11 } },
-                    border: { color: getComputedStyle(document.documentElement).getPropertyValue('--chart-border').trim() || '#e5e7eb' }
+                    grid: { display: false },
+                    ticks: { color: theme('--chart-text'), maxTicksLimit: 10, maxRotation: 0 },
+                    border: { color: theme('--chart-border') }
                 },
                 y: {
-                    min: activeMetric === 'growth' ? undefined : 0,
-                    grid: { color: getComputedStyle(document.documentElement).getPropertyValue('--chart-grid').trim() || '#f3f4f6' },
-                    ticks: { color: getComputedStyle(document.documentElement).getPropertyValue('--chart-text').trim() || '#6b7280', font: { size: 11 } },
-                    border: { color: getComputedStyle(document.documentElement).getPropertyValue('--chart-border').trim() || '#e5e7eb' },
-                    title: { display: true, text: yAxisLabel, color: getComputedStyle(document.documentElement).getPropertyValue('--chart-text').trim() || '#6b7280', font: { size: 12, weight: '500' } }
+                    beginAtZero: ['gdp', 'ppp', 'population'].includes(activeMetric),
+                    grid: { color: theme('--chart-grid') },
+                    border: { display: false },
+                    ticks: { color: theme('--chart-text'), maxTicksLimit: 8, padding: 7,
+                        callback: value => formatAxisValue(value, activeMetric) }
                 }
-            },
-            animations: {
-                y: { duration: 300 }
             }
-        }
+        },
+        plugins: [{
+            id: 'chartBackground',
+            beforeDraw({ ctx, width, height }) {
+                ctx.save();
+                ctx.globalCompositeOperation = 'destination-over';
+                ctx.fillStyle = theme('--card');
+                ctx.fillRect(0, 0, width, height);
+                ctx.restore();
+            }
+        }]
     });
 }
 
-function createDatasets(sourceData, years) {
-    return state.selectedCountries.map((code, i) => {
-        const country = sourceData[code];
-        if (!country) return null;
-
-        // Calculate growth for the selected period
-        const startYear = years[0];
-        const endYear = years[years.length - 1];
-        const startVal = country.values[startYear];
-        const endVal = country.values[endYear];
-        let growthLabel = '';
-        if (startVal && endVal) {
-            const growth = ((endVal - startVal) / startVal * 100);
-            growthLabel = ` (${growth >= 0 ? '+' : ''}${growth.toFixed(1)}%)`;
-        }
-
-        return {
-            label: country.name + growthLabel,
-            data: years.map(y => country.values[y]),
-            borderColor: COLORS[i % COLORS.length],
-            backgroundColor: COLORS[i % COLORS.length] + '20',
-            borderWidth: 3,
-            pointRadius: 0,
-            pointHoverRadius: 6,
-            tension: 0.3,
-            fill: false
-        };
-    }).filter(d => d !== null);
-}
-
-function createRatioDatasets(years) {
-    return state.selectedCountries.map((code, i) => {
-        // PLI is always calculated using current prices: Nominal GDP / PPP
-        const gdp = state.rawData.gdpCurrent[code];
-        const ppp = state.rawData.pppCurrent[code];
-        if (!gdp || !ppp) return null;
-
-        // Calculate ratio growth for the selected period
-        const startYear = years[0];
-        const endYear = years[years.length - 1];
-        const gStart = gdp.values[startYear];
-        const pStart = ppp.values[startYear];
-        const gEnd = gdp.values[endYear];
-        const pEnd = ppp.values[endYear];
-        let growthLabel = '';
-        if (gStart && pStart && gEnd && pEnd) {
-            const startRatio = gStart / pStart;
-            const endRatio = gEnd / pEnd;
-            const growth = ((endRatio - startRatio) / startRatio * 100);
-            growthLabel = ` (${growth >= 0 ? '+' : ''}${growth.toFixed(1)}%)`;
-        }
-
-        return {
-            label: gdp.name + growthLabel,
-            data: years.map(y => {
-                const gVal = gdp.values[y];
-                const pVal = ppp.values[y];
-                return (gVal && pVal) ? (gVal / pVal) : null;
-            }),
-            borderColor: COLORS[i % COLORS.length],
-            borderWidth: 3,
-            tension: 0.3,
-            fill: false
-        };
-    }).filter(d => d !== null);
-}
-
-function createGrowthDatasets(years) {
-    return state.selectedCountries.map((code, i) => {
-        const country = state.gdpData[code];
-        if (!country) return null;
-
-        const data = years.map(year => getMetricValue(code, year, 'growth'));
-        const latestGrowth = data[data.length - 1];
-        const growthLabel = latestGrowth !== null && latestGrowth !== undefined ?
-            ` (${latestGrowth >= 0 ? '+' : ''}${latestGrowth.toFixed(1)}%)` :
-            '';
-
-        return {
-            label: country.name + growthLabel,
-            data,
-            borderColor: COLORS[i % COLORS.length],
-            backgroundColor: COLORS[i % COLORS.length] + '20',
-            borderWidth: 3,
-            pointRadius: 0,
-            pointHoverRadius: 6,
-            tension: 0.28,
-            fill: false
-        };
-    }).filter(d => d !== null);
-}
-
-function createComparisonDatasets(years) {
-    const datasets = [];
-    const startYear = years[0];
-    const endYear = years[years.length - 1];
-
-    // Only show first 3 selected countries to avoid clutter in comparison mode
-    state.selectedCountries.slice(0, 3).forEach((code, i) => {
-        const gdp = state.gdpData[code];
-        const ppp = state.pppData[code];
-        if (!gdp || !ppp) return;
-
-        // Calculate GDP growth
-        const gdpStart = gdp.values[startYear];
-        const gdpEnd = gdp.values[endYear];
-        let gdpGrowthLabel = '';
-        if (gdpStart && gdpEnd) {
-            const growth = ((gdpEnd - gdpStart) / gdpStart * 100);
-            gdpGrowthLabel = ` ${growth >= 0 ? '+' : ''}${growth.toFixed(1)}%`;
-        }
-
-        // Calculate PPP growth
-        const pppStart = ppp.values[startYear];
-        const pppEnd = ppp.values[endYear];
-        let pppGrowthLabel = '';
-        if (pppStart && pppEnd) {
-            const growth = ((pppEnd - pppStart) / pppStart * 100);
-            pppGrowthLabel = ` ${growth >= 0 ? '+' : ''}${growth.toFixed(1)}%`;
-        }
-
-        datasets.push({
-            label: `${gdp.name} (GDP${gdpGrowthLabel})`,
-            data: years.map(y => gdp.values[y]),
-            borderColor: COLORS[i % COLORS.length],
-            borderWidth: 3,
-            borderDash: [5, 5],
-            tension: 0.3
+function renderChartSeries(datasets) {
+    const places = new Map(datasets.map(dataset => [dataset.code, dataset]));
+    const buttons = [...places].map(([code, { name, borderColor }]) => {
+        const button = document.createElement('button');
+        button.className = 'series-toggle';
+        button.setAttribute('aria-pressed', String(!state.hiddenSeries.has(code)));
+        button.append(createSeriesDot(borderColor), document.createTextNode(name));
+        button.addEventListener('click', () => {
+            const visible = state.hiddenSeries.delete(code);
+            if (!visible) state.hiddenSeries.add(code);
+            state.chart.data.datasets.forEach((dataset, index) => {
+                if (dataset.code === code) state.chart.setDatasetVisibility(index, visible);
+            });
+            button.setAttribute('aria-pressed', String(visible));
+            state.chart.update();
         });
-
-        datasets.push({
-            label: `${gdp.name} (PPP${pppGrowthLabel})`,
-            data: years.map(y => ppp.values[y]),
-            borderColor: COLORS[i % COLORS.length],
-            borderWidth: 3,
-            tension: 0.3
-        });
+        return button;
     });
-    return datasets;
+    document.getElementById('chartSeries').replaceChildren(...buttons);
+}
+
+function formatAxisValue(value, metric) {
+    if (metric === 'growth') return value + '%';
+    if (['gdp', 'ppp', 'population', 'hdi_gni_per_capita'].includes(metric)) {
+        return formatMetricValue(value, metric, { compact: true });
+    }
+    return new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(value);
 }
 
 // ============================================
@@ -1721,15 +1223,38 @@ function renderMap() {
     const svg = document.getElementById('worldMap');
     const tooltip = document.getElementById('mapTooltip');
     const year = state.mapYear;
-    const metric = state.mapMetric || 'gdp';
-    document.getElementById('mapTitle').textContent = `${getMetricLabel(metric)} Map (${year})`;
+    const metric = state.mapMetric;
+    document.getElementById('mapTitle').textContent = getMetricLabel(metric);
+    tooltip.classList.remove('visible');
 
-    svg.innerHTML = '';
-    svg.setAttribute('viewBox', `0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`);
+    const countryStats = buildMapCountryStats(year, metric).sort((a, b) => b.value - a.value);
+    const counts = countryStats.length + (countryStats.length === 1 ? ' economy' : ' economies');
+    const source = isHdiMetric(metric) ? 'UNDP' : 'World Bank';
+    document.getElementById('mapContext').textContent = [year, counts, getYAxisLabel(metric), source].join(' · ');
+    const ramp = getMapColorRamp(metric);
+    const scale = createMapColorScale(countryStats.map(country => country.value), metric, ramp);
+    updateMapLegend(scale.domain, metric, ramp);
+    updateGlobalRankings(countryStats);
+
+    if (!state.geoData) {
+        loadMapGeometry();
+        return;
+    }
+
+    svg.replaceChildren();
+    svg.setAttribute('viewBox', '0 0 ' + MAP_WIDTH + ' ' + MAP_HEIGHT);
     state.hoveredMapPath = null;
+    if (state.mapPointerFrame) cancelAnimationFrame(state.mapPointerFrame);
     state.mapPointerFrame = null;
     state.mapPointerPosition = null;
     state.mapStyleColors = getMapStyleColors();
+
+    state.currentMap = {
+        statsByCode: new Map(countryStats.map(country => [country.code, country])),
+        rankMap: new Map(countryStats.map((country, index) => [country.code, index + 1])),
+        year,
+        metric
+    };
 
     const geometry = getPreparedMapGeometry();
     const fragment = document.createDocumentFragment();
@@ -1738,32 +1263,14 @@ function renderMap() {
         fragment.appendChild(createSvgPath(pathData, 'map-graticule'));
     });
 
-    const countryStats = buildMapCountryStats(year, metric);
-    const statsByCode = new Map(countryStats.map(stat => [stat.code, stat]));
-
-    countryStats.sort((a, b) => b.value - a.value);
-    const rankMap = {};
-    countryStats.forEach((c, i) => rankMap[c.code] = i + 1);
-
-    const values = countryStats.map(c => c.value).filter(value => value !== null && value !== undefined && !isNaN(value));
-    const colorScale = createMapColorScale(values, metric);
-    updateMapLegend(values, metric);
-
-    state.currentMap = {
-        statsByCode,
-        rankMap,
-        year,
-        metric
-    };
-
     geometry.countries.forEach(country => {
         const { code, name, pathData } = country;
-        const stat = statsByCode.get(code);
+        const stat = state.currentMap.statsByCode.get(code);
         const metricValue = stat?.value ?? null;
 
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         path.setAttribute('d', pathData);
-        path.setAttribute('fill', colorScale(metricValue));
+        path.setAttribute('fill', scale.color(metricValue));
         path.setAttribute('data-code', code || '');
         path.setAttribute('data-name', name);
         path.setAttribute('fill-rule', 'evenodd');
@@ -1776,7 +1283,34 @@ function renderMap() {
 
     svg.appendChild(fragment);
     setupMapPointerHandlers(svg, tooltip);
-    updateGlobalRankings(countryStats);
+}
+
+function loadMapGeometry() {
+    if (state.mapLoading || state.mapFailed) return;
+    const status = document.getElementById('mapStatus');
+    const message = document.getElementById('mapMessage');
+    const retry = document.getElementById('retryMap');
+    status.hidden = false;
+    retry.hidden = true;
+    message.textContent = 'Loading map boundaries…';
+    state.mapLoading = fetch(GEOJSON_URL, { signal: AbortSignal.timeout(12000) }).then(async response => {
+        if (!response.ok) throw new Error('Map request returned ' + response.status);
+        const data = await response.json();
+        if (!data.features?.length) throw new Error('Map response contains no features');
+        state.geoData = data;
+        status.hidden = true;
+        if (state.currentView === 'map') renderMap();
+    }).catch(error => {
+        console.warn('Could not load map boundaries:', error);
+        state.geoData = null;
+        state.mapGeometry = null;
+        state.mapFailed = true;
+        status.hidden = false;
+        message.textContent = 'Map boundaries are unavailable. Use the country rankings below.';
+        retry.hidden = false;
+    }).finally(() => {
+        state.mapLoading = null;
+    });
 }
 
 function createSvgPath(pathData, className) {
@@ -1806,7 +1340,7 @@ function setupMapPointerHandlers(svg, tooltip) {
         state.mapPointerFrame = requestAnimationFrame(() => {
             state.mapPointerFrame = null;
             if (!state.mapPointerPosition) return;
-            tooltip.style.transform = `translate3d(${state.mapPointerPosition.x + 15}px, ${state.mapPointerPosition.y + 15}px, 0)`;
+            positionMapTooltip(tooltip, state.mapPointerPosition.x, state.mapPointerPosition.y);
         });
     });
 
@@ -1820,25 +1354,9 @@ function setupMapPointerHandlers(svg, tooltip) {
         tooltip.classList.remove('visible');
     });
 
-    svg.addEventListener('click', (e) => {
-        const path = e.target.closest?.('.map-country');
-        const code = path?.dataset?.code;
-        if (!code) return;
-        e.preventDefault();
-
-        if (state.selectedCountries.includes(code)) {
-            removeCountry(code);
-        } else {
-            state.selectedCountries.push(code);
-            updateCountryChips();
-            updateInsights();
-            updateDataTable();
-            renderMap();
-        }
-    });
-
-    svg.addEventListener('contextmenu', (e) => {
-        if (e.target.closest?.('.map-country')) e.preventDefault();
+    svg.addEventListener('click', event => {
+        const code = event.target.closest?.('.map-country')?.dataset.code;
+        if (code) toggleCountryFromRankings(code);
     });
 
     svg.dataset.pointerHandlers = 'ready';
@@ -1848,45 +1366,39 @@ function showMapTooltip(path, tooltip, event) {
     const code = path.dataset.code;
     const currentMap = state.currentMap;
     const stat = currentMap?.statsByCode.get(code);
-    const rank = currentMap?.rankMap[code];
+    const rank = currentMap?.rankMap.get(code);
     const metric = currentMap?.metric || state.mapMetric || 'gdp';
     const isSelected = code ? state.selectedCountries.includes(code) : false;
     const displayName = code ? getEntityMeta(code).name : path.dataset.name;
 
     applyMapPathStyle(path, code, true);
-    tooltip.innerHTML = `
-        <div class="tooltip-header">
-            <strong>${escapeHTML(displayName)}</strong>
-            ${rank ? `<span class="tooltip-rank">#${rank}</span>` : ''}
-        </div>
-        <div class="tooltip-grid">
-            <span class="tooltip-label">${escapeHTML(getMetricLabel(metric))}:</span>
-            <span class="tooltip-value">${formatMetricValue(stat?.value, metric)}</span>
-            <span class="tooltip-label">GDP pc:</span>
-            <span class="tooltip-value">${formatMetricValue(stat?.gdp, 'gdp')}</span>
-            <span class="tooltip-label">PPP pc:</span>
-            <span class="tooltip-value">${formatMetricValue(stat?.ppp, 'ppp')}</span>
-            <span class="tooltip-label">PLI:</span>
-            <span class="tooltip-value">${stat?.ratio ? stat.ratio.toFixed(3) : 'N/A'}</span>
-            <span class="tooltip-label">Life:</span>
-            <span class="tooltip-value">${formatMetricValue(stat?.lifeExpectancy, 'life_expectancy')}</span>
-            <span class="tooltip-label">HDI:</span>
-            <span class="tooltip-value">${formatMetricValue(stat?.hdi, 'hdi')}${stat?.hdiRank2023 ? ` (#${stat.hdiRank2023})` : ''}</span>
-            <span class="tooltip-label">Schooling:</span>
-            <span class="tooltip-value">${formatMetricValue(stat?.hdiExpectedSchooling, 'hdi_expected_schooling')} / ${formatMetricValue(stat?.hdiMeanSchooling, 'hdi_mean_schooling')}</span>
-            <span class="tooltip-label">GNI pc:</span>
-            <span class="tooltip-value">${formatMetricValue(stat?.hdiGniPerCapita, 'hdi_gni_per_capita', { compact: true })}</span>
-            <span class="tooltip-label">Population:</span>
-            <span class="tooltip-value">${formatMetricValue(stat?.population, 'population', { compact: true })}</span>
-            <span class="tooltip-label">5yr Growth:</span>
-            <span class="tooltip-value ${stat?.growth !== null && stat?.growth !== undefined ? (stat.growth >= 0 ? 'positive' : 'negative') : ''}">${stat?.growth !== null && stat?.growth !== undefined ? (stat.growth >= 0 ? '+' : '') + stat.growth.toFixed(1) + '%' : 'N/A'}</span>
-        </div>
-        <div class="tooltip-hint">
-            ${isSelected ? 'Click to remove from comparison' : 'Click to add to comparison'}
-        </div>
-    `;
-    tooltip.style.transform = `translate3d(${event.clientX + 15}px, ${event.clientY + 15}px, 0)`;
+    const header = document.createElement('div');
+    const name = document.createElement('strong');
+    header.className = 'tooltip-header';
+    name.textContent = displayName;
+    header.append(name);
+    if (rank) {
+        const rankLabel = document.createElement('span');
+        rankLabel.className = 'tooltip-rank';
+        rankLabel.textContent = '#' + rank;
+        header.append(rankLabel);
+    }
+    const value = document.createElement('p');
+    value.textContent = getMetricLabel(metric) + ' · ' + formatMetricValue(stat?.value, metric);
+    const hint = document.createElement('p');
+    hint.className = 'tooltip-hint';
+    hint.textContent = code ? (isSelected ? 'Select to remove' : 'Select to compare') : '';
+    tooltip.replaceChildren(header, value, hint);
     tooltip.classList.add('visible');
+    positionMapTooltip(tooltip, event.clientX, event.clientY);
+}
+
+function positionMapTooltip(tooltip, x, y) {
+    const width = tooltip.offsetWidth;
+    const height = tooltip.offsetHeight;
+    const left = x + width + 20 <= window.innerWidth ? x + 12 : Math.max(6, x - width - 12);
+    const top = y + height + 20 <= window.innerHeight ? y + 12 : Math.max(6, y - height - 12);
+    tooltip.style.transform = 'translate3d(' + left + 'px, ' + top + 'px, 0)';
 }
 
 function getPreparedMapGeometry() {
@@ -1924,55 +1436,20 @@ function getPreparedMapGeometry() {
 }
 
 function buildMapCountryStats(year, metric) {
-    return [...state.countryCodes].map(code => {
-        const meta = getEntityMeta(code);
-        const gdp = state.gdpData[code]?.values?.[year] ?? null;
-        const ppp = state.pppData[code]?.values?.[year] ?? null;
-        const population = state.populationData[code]?.values?.[year] ?? null;
-        const lifeExpectancy = state.lifeExpectancyData[code]?.values?.[year] ?? null;
-        const hdi = getMetricValue(code, year, 'hdi');
-        const hdiLifeExpectancy = getMetricValue(code, year, 'hdi_life_expectancy');
-        const hdiExpectedSchooling = getMetricValue(code, year, 'hdi_expected_schooling');
-        const hdiMeanSchooling = getMetricValue(code, year, 'hdi_mean_schooling');
-        const hdiGniPerCapita = getMetricValue(code, year, 'hdi_gni_per_capita');
-        const hdiMeta = state.rawData.hdi[code];
-        const ratio = getMetricValue(code, year, 'ratio');
-        const growth = getFiveYearGrowth(code, year);
-        const value = getMapMetricValue(code, year, metric, {
-            gdp,
-            ppp,
-            population,
-            lifeExpectancy,
-            hdi,
-            hdiLifeExpectancy,
-            hdiExpectedSchooling,
-            hdiMeanSchooling,
-            hdiGniPerCapita,
-            ratio,
-            growth
-        });
-
-        if (value === null || value === undefined || isNaN(value)) return null;
-
-        return {
+    const rows = [];
+    for (const code of state.countryCodes) {
+        const value = getMapMetricValue(code, year, metric);
+        if (!Number.isFinite(value)) continue;
+        rows.push({
             code,
-            name: meta.name,
+            name: getEntityMeta(code).name,
             value,
-            gdp,
-            ppp,
-            population,
-            lifeExpectancy,
-            hdi,
-            hdiLifeExpectancy,
-            hdiExpectedSchooling,
-            hdiMeanSchooling,
-            hdiGniPerCapita,
-            hdiGroup: hdiMeta?.hdiGroup || '',
-            hdiRank2023: hdiMeta?.hdiRank2023 ?? null,
-            ratio,
-            growth
-        };
-    }).filter(Boolean);
+            gdp: getMetricValue(code, year, 'gdp'),
+            ppp: getMetricValue(code, year, 'ppp'),
+            growth: getFiveYearGrowth(code, year)
+        });
+    }
+    return rows;
 }
 
 function getFiveYearGrowth(code, year) {
@@ -1981,84 +1458,51 @@ function getFiveYearGrowth(code, year) {
     return (current && previous) ? ((current - previous) / previous * 100) : null;
 }
 
-function getMapMetricValue(code, year, metric, cached = {}) {
-    switch (metric) {
-        case 'ppp':
-            return cached.ppp ?? getMetricValue(code, year, 'ppp');
-        case 'ratio':
-            return cached.ratio ?? getMetricValue(code, year, 'ratio');
-        case 'hdi':
-            return cached.hdi ?? getMetricValue(code, year, 'hdi');
-        case 'hdi_life_expectancy':
-            return cached.hdiLifeExpectancy ?? getMetricValue(code, year, 'hdi_life_expectancy');
-        case 'hdi_expected_schooling':
-            return cached.hdiExpectedSchooling ?? getMetricValue(code, year, 'hdi_expected_schooling');
-        case 'hdi_mean_schooling':
-            return cached.hdiMeanSchooling ?? getMetricValue(code, year, 'hdi_mean_schooling');
-        case 'hdi_gni_per_capita':
-            return cached.hdiGniPerCapita ?? getMetricValue(code, year, 'hdi_gni_per_capita');
-        case 'life_expectancy':
-            return cached.lifeExpectancy ?? getMetricValue(code, year, 'life_expectancy');
-        case 'population':
-            return cached.population ?? getMetricValue(code, year, 'population');
-        case 'growth':
-            return cached.growth ?? getFiveYearGrowth(code, year);
-        case 'gdp':
-        default:
-            return cached.gdp ?? getMetricValue(code, year, 'gdp');
-    }
+function getMapMetricValue(code, year, metric) {
+    return metric === 'growth' ? getFiveYearGrowth(code, year) : getMetricValue(code, year, metric);
 }
 
-function createMapColorScale(values, metric) {
-    const noDataColor = getComputedStyle(document.documentElement).getPropertyValue('--map-no-data').trim() || '#e4e5eb';
-    if (!values.length) return () => noDataColor;
-
-    const ramp = getMapColorRamp(metric);
-
-    if (metric === 'growth') {
-        const maxAbs = Math.max(...values.map(value => Math.abs(value))) || 1;
-        return value => {
-            if (value === null || value === undefined || isNaN(value)) return noDataColor;
-            const normalized = Math.max(0, Math.min(1, (value + maxAbs) / (maxAbs * 2)));
-            return interpolateRamp(ramp, normalized);
-        };
-    }
-
-    const positiveValues = values.filter(value => value > 0);
-    const min = Math.min(...positiveValues);
-    const max = Math.max(...positiveValues);
+function createMapColorScale(values, metric, ramp) {
+    const noDataColor = getComputedStyle(document.documentElement).getPropertyValue('--map-no-data').trim();
     const useLog = ['gdp', 'ppp', 'population', 'hdi_gni_per_capita'].includes(metric);
+    const inputs = useLog ? values.filter(value => value > 0) : values;
+    if (!inputs.length) return { domain: [], color: () => noDataColor };
 
-    return value => {
-        if (value === null || value === undefined || isNaN(value)) return noDataColor;
-        let normalized;
-        if (useLog) {
-            if (value <= 0 || min <= 0 || max <= min) normalized = 0;
-            else normalized = (Math.log(value) - Math.log(min)) / (Math.log(max) - Math.log(min));
-        } else {
-            normalized = max === min ? 0.5 : (value - min) / (max - min);
+    let min = Math.min(...inputs);
+    let max = Math.max(...inputs);
+    if (metric === 'growth') {
+        max = Math.max(Math.abs(min), Math.abs(max));
+        min = -max;
+    }
+    const transform = useLog ? Math.log : value => value;
+    const low = transform(min);
+    const high = transform(max);
+
+    return {
+        domain: [min, max],
+        color(value) {
+            if (!Number.isFinite(value) || (useLog && value <= 0)) return noDataColor;
+            const position = low === high ? 0.5 : (transform(value) - low) / (high - low);
+            return interpolateRamp(ramp, Math.max(0, Math.min(1, position)));
         }
-        return interpolateRamp(ramp, Math.max(0, Math.min(1, normalized)));
     };
 }
 
-function updateMapLegend(values, metric) {
+function updateMapLegend(domain, metric, ramp) {
     const minEl = document.getElementById('minValue');
     const maxEl = document.getElementById('maxValue');
     const gradient = document.querySelector('.gradient-bar');
     if (!minEl || !maxEl || !gradient) return;
 
-    const ramp = getMapColorRamp(metric);
     gradient.style.background = `linear-gradient(to right, ${ramp.join(', ')})`;
 
-    if (!values.length) {
+    if (!domain.length) {
         minEl.textContent = 'No data';
         maxEl.textContent = '';
         return;
     }
 
-    const min = Math.min(...values);
-    const max = Math.max(...values);
+    const [min, max] = domain;
     minEl.textContent = formatMetricValue(min, metric, { compact: true });
     maxEl.textContent = formatMetricValue(max, metric, { compact: true });
 }
@@ -2357,156 +1801,127 @@ function getSquaredSegmentDistance(point, start, end) {
 // ============================================
 
 function updateDataTable() {
-    const tbody = document.getElementById('dataTableBody');
-    tbody.innerHTML = '';
-
     const metric = getActiveMetric();
-    const latestYear = clampYearToMetric(metric, state.yearEnd);
-    const prevYear = clampYearToMetric(metric, state.yearStart);
-    const isHDIView = state.currentView === 'hdi';
-
-    const gdpHeader = document.getElementById('headerGdp');
-    const pppHeader = document.getElementById('headerPpp');
-    const valueHeader = document.getElementById('headerValue');
-    const ratioHeader = document.querySelector('th[data-sort="ratio"]');
-    const growthHeader = document.querySelector('th[data-sort="growth"]');
-    if (gdpHeader && pppHeader && valueHeader) {
-        if (isHDIView) {
-            valueHeader.innerHTML = `HDI <span class="header-subtitle" style="font-size:0.8em; opacity:0.7">(${latestYear})</span> <span class="sort-icon">↕</span>`;
-            gdpHeader.innerHTML = `Life Expectancy <span class="header-subtitle" style="font-size:0.8em; opacity:0.7">(${latestYear})</span> <span class="sort-icon">↕</span>`;
-            pppHeader.innerHTML = `Expected Schooling <span class="header-subtitle" style="font-size:0.8em; opacity:0.7">(${latestYear})</span> <span class="sort-icon">↕</span>`;
-            if (ratioHeader) {
-                ratioHeader.innerHTML = `Mean Schooling <span class="header-subtitle" style="font-size:0.8em; opacity:0.7">(${latestYear})</span> <span class="sort-icon">↕</span>`;
-            }
-            if (growthHeader) {
-                growthHeader.innerHTML = `GNI per Capita <span class="header-subtitle" style="font-size:0.8em; opacity:0.7">(${latestYear})</span> <span class="sort-icon">↕</span>`;
-            }
-        } else {
-            const typeLabel = state.priceType === 'current' ? 'Current' : 'Constant 2015';
-            const pppTypeLabel = state.priceType === 'current' ? 'Current' : 'Constant 2021';
-            valueHeader.innerHTML = `${getMetricLabel(metric)} <span class="header-subtitle" style="font-size:0.8em; opacity:0.7">(${latestYear})</span> <span class="sort-icon">↕</span>`;
-            const gdpLabel = state.gdpMode === 'total' && state.currentView === 'gdp' ? 'GDP' : 'GDP per Capita';
-            gdpHeader.innerHTML = `${gdpLabel} <span class="header-subtitle" style="font-size:0.8em; opacity:0.7">(${typeLabel}, ${state.yearEnd})</span> <span class="sort-icon">↕</span>`;
-            pppHeader.innerHTML = `PPP per Capita <span class="header-subtitle" style="font-size:0.8em; opacity:0.7">(${pppTypeLabel}, ${state.yearEnd})</span> <span class="sort-icon">↕</span>`;
-            if (ratioHeader) ratioHeader.innerHTML = `Price Level Index (PLI) <span class="sort-icon">↕</span>`;
-            if (growthHeader) {
-                growthHeader.innerHTML = `Change <span class="header-subtitle" style="font-size:0.8em; opacity:0.7">(${state.yearStart}-${state.yearEnd})</span> <span class="sort-icon">↕</span>`;
-            }
-        }
-    }
-
+    const year = state.yearEnd;
+    const isHdi = state.currentView === 'hdi';
+    const startYear = state.yearStart;
     const isSelectionEmpty = state.selectedCountries.length === 0;
-    const codesToShow = isSelectionEmpty ? getSelectableCodesForScope() : state.selectedCountries;
+    const codes = isSelectionEmpty ? getSelectableCodesForScope() : state.selectedCountries;
 
-    const headerTitle = document.getElementById('tableHeaderTitle');
-    if (headerTitle) {
-        headerTitle.textContent = isSelectionEmpty ?
-            `${getScopeEmptyLabel()} (${latestYear})` :
-            `Selected Comparison (${latestYear})`;
+    const metricColumns = isHdi ? {
+        value: 'hdi',
+        gdp: 'hdi_life_expectancy',
+        ppp: 'hdi_expected_schooling',
+        ratio: 'hdi_mean_schooling',
+        growth: 'hdi_gni_per_capita'
+    } : { value: metric, gdp: 'gdp', ppp: 'ppp', ratio: 'ratio', growth: 'growth' };
+    const headings = isHdi ? {
+        value: 'HDI', gdp: 'Life expectancy', ppp: 'Expected schooling',
+        ratio: 'Mean schooling', growth: 'GNI per capita (PPP)'
+    } : {
+        value: getMetricLabel(metric), gdp: 'GDP per capita (USD)', ppp: 'GDP per capita (PPP)',
+        ratio: 'Price level', growth: 'Change since ' + startYear
+    };
+    if (state.currentView === 'compare') headings.value = headings.gdp;
+
+    const visibleFields = Object.keys(headings).filter(field => isHdi || field === 'value' || metric !== field);
+    const table = document.getElementById('dataTable');
+    const header = document.getElementById('tableHeaderTitle');
+    const badge = document.createElement('span');
+    badge.className = 'header-year';
+    badge.textContent = year;
+    const scopeLabel = { countries: 'Country overview', all: 'Country and state overview', states: 'U.S. state overview' };
+    header.replaceChildren(isSelectionEmpty ? scopeLabel[state.entityScope] : 'Selected comparison', badge);
+    for (const field of Object.keys(headings)) {
+        const label = document.getElementById('header' + field[0].toUpperCase() + field.slice(1));
+        label.textContent = headings[field];
+        label.closest('th').hidden = !visibleFields.includes(field);
     }
+    if (dataSortField !== 'name' && !visibleFields.includes(dataSortField)) {
+        dataSortField = 'value';
+        dataSortAsc = false;
+    }
+    setSortIndicators(table, dataSortField, dataSortAsc);
 
-    const tableData = codesToShow.map(code => {
-        const meta = getEntityMeta(code);
-        const value = isHDIView ? getMetricValue(code, latestYear, 'hdi') : getMetricValue(code, latestYear, metric);
-        const gdp = isHDIView ?
-            getMetricValue(code, latestYear, 'hdi_life_expectancy') :
-            state.gdpData[code]?.values?.[latestYear] ?? null;
-        const ppp = isHDIView ?
-            getMetricValue(code, latestYear, 'hdi_expected_schooling') :
-            state.pppData[code]?.values?.[latestYear] ?? null;
-        const ratio = isHDIView ?
-            getMetricValue(code, latestYear, 'hdi_mean_schooling') :
-            getMetricValue(code, latestYear, 'ratio');
-        const growth = isHDIView ?
-            getMetricValue(code, latestYear, 'hdi_gni_per_capita') :
-            getMetricPeriodChange(code, prevYear, latestYear, metric);
-
-        if (value === null && gdp === null && ppp === null) return null;
-
-        return {
-            code,
-            name: meta.name,
-            scopeLabel: meta.scopeLabel,
-            value,
-            metric,
-            gdp,
-            ppp,
-            ratio,
-            growth,
-            valueMetric: isHDIView ? 'hdi' : metric,
-            gdpMetric: isHDIView ? 'hdi_life_expectancy' : 'gdp',
-            pppMetric: isHDIView ? 'hdi_expected_schooling' : 'ppp',
-            ratioMetric: isHDIView ? 'hdi_mean_schooling' : 'ratio',
-            growthMetric: isHDIView ? 'hdi_gni_per_capita' : 'growth',
-            isHDIView
-        };
-    }).filter(d => d !== null);
-
-    tableData.sort((a, b) => {
-        let aVal, bVal;
-        switch (dataSortField) {
-            case 'name':
-                aVal = a.name;
-                bVal = b.name;
-                return dataSortAsc ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
-            case 'value':
-                aVal = a.value ?? -Infinity;
-                bVal = b.value ?? -Infinity;
-                break;
-            case 'gdp':
-                aVal = a.gdp ?? -Infinity;
-                bVal = b.gdp ?? -Infinity;
-                break;
-            case 'ppp':
-                aVal = a.ppp ?? -Infinity;
-                bVal = b.ppp ?? -Infinity;
-                break;
-            case 'ratio':
-                aVal = a.ratio ?? -Infinity;
-                bVal = b.ratio ?? -Infinity;
-                break;
-            case 'growth':
-                aVal = a.growth ?? -Infinity;
-                bVal = b.growth ?? -Infinity;
-                break;
-            default:
-                aVal = a.value ?? -Infinity;
-                bVal = b.value ?? -Infinity;
+    const rows = codes.map(code => {
+        const place = getEntityMeta(code);
+        const row = { ...place };
+        for (const [field, indicator] of Object.entries(metricColumns)) {
+            row[field] = field === 'growth' && !isHdi ?
+                (year > startYear ? getMetricPeriodChange(code, startYear, year, metric) : null) :
+                getMetricValue(code, year, indicator);
         }
-        return dataSortAsc ? aVal - bVal : bVal - aVal;
-    });
+        return row;
+    }).filter(row => !isSelectionEmpty || visibleFields.some(field => row[field] !== null));
+    rows.sort((a, b) => compareValues(a[dataSortField], b[dataSortField], dataSortAsc));
 
-    tableData.forEach(d => {
+    const body = table.tBodies[0];
+    const selectedIndices = new Map(state.selectedCountries.map((code, index) => [code, index]));
+    if (!rows.length) {
+        showEmptyTable(body, visibleFields.length + 2, 'No observations are available for this year.');
+        return;
+    }
+    body.replaceChildren(...rows.map(row => {
         const tr = document.createElement('tr');
-        tr.dataset.code = d.code;
-
-        let actionBtn;
-        if (isSelectionEmpty) {
-            actionBtn = `<button class="compare-btn add" onclick="addCountryFromSearch('${d.code}')" title="Add to comparison">+</button>`;
-        } else {
-            actionBtn = `<button class="remove-btn" onclick="removeCountry('${d.code}')" title="Remove from comparison">✕</button>`;
+        const place = document.createElement('span');
+        const name = document.createElement('span');
+        place.className = 'entity-cell';
+        name.className = 'entity-name';
+        name.textContent = row.name;
+        if (!isSelectionEmpty) place.append(createSeriesDot(colorForIndex(selectedIndices.get(row.code))));
+        place.append(name);
+        if (state.entityScope === 'all') {
+            const detail = document.createElement('small');
+            detail.textContent = row.scopeLabel;
+            detail.className = 'entity-meta';
+            name.append(detail);
         }
+        tr.insertCell().append(place);
+        for (const field of visibleFields) {
+            const cell = tr.insertCell();
+            const value = row[field];
+            cell.textContent = formatMetricValue(value, metricColumns[field], { compact: true });
+            if (metricColumns[field] === 'growth' && value !== null) cell.className = value >= 0 ? 'positive' : 'negative';
+            if (value !== null) cell.title = formatMetricValue(value, metricColumns[field]);
+        }
+        tr.insertCell().append(createComparisonButton(row, !isSelectionEmpty));
+        return tr;
+    }));
+}
 
-        tr.innerHTML = `
-            <td>
-                <span class="entity-cell">
-                    <span class="entity-name">${escapeHTML(d.name)}</span>
-                    <span class="entity-meta">${escapeHTML(d.scopeLabel)}</span>
-                </span>
-            </td>
-            <td>${formatMetricValue(d.value, d.valueMetric, { compact: true })}</td>
-            <td>${formatMetricValue(d.gdp, d.gdpMetric, { compact: true })}</td>
-            <td>${formatMetricValue(d.ppp, d.pppMetric, { compact: true })}</td>
-            <td>${formatMetricValue(d.ratio, d.ratioMetric, { compact: true })}</td>
-            <td class="${!d.isHDIView && d.growth !== null ? (d.growth >= 0 ? 'positive' : 'negative') : ''}">
-                ${d.isHDIView ? formatMetricValue(d.growth, d.growthMetric, { compact: true }) : (d.growth !== null ? (d.growth >= 0 ? '+' : '') + d.growth.toFixed(1) + '%' : 'N/A')}
-            </td>
-            <td>
-                ${actionBtn}
-            </td>
-        `;
-        tbody.appendChild(tr);
+function compareValues(a, b, ascending) {
+    if (typeof a === 'string') return ascending ? a.localeCompare(b) : b.localeCompare(a);
+    if (a === null || b === null) return Number(a === null) - Number(b === null);
+    return ascending ? a - b : b - a;
+}
+
+function showEmptyTable(body, columns, message) {
+    body.replaceChildren();
+    const cell = body.insertRow().insertCell();
+    cell.colSpan = columns;
+    cell.className = 'table-empty';
+    cell.textContent = message;
+}
+
+function createComparisonButton(place, selected) {
+    const button = document.createElement('button');
+    button.className = selected ? 'compare-btn remove' : 'compare-btn add';
+    button.textContent = selected ? '×' : '+';
+    button.title = (selected ? 'Remove ' : 'Compare ') + place.name;
+    button.setAttribute('aria-label', button.title);
+    button.dataset.code = place.code;
+    button.addEventListener('click', () => {
+        const wrapper = button.closest('.table-wrapper');
+        const index = Array.from(wrapper.querySelectorAll('.compare-btn')).indexOf(button);
+        const scroll = { top: wrapper.scrollTop, left: wrapper.scrollLeft };
+        toggleCountryFromRankings(place.code);
+        const replacements = wrapper.querySelectorAll('.compare-btn');
+        const next = [...replacements].find(candidate => candidate.dataset.code === place.code) ||
+            replacements[Math.min(index, replacements.length - 1)] || wrapper;
+        wrapper.scrollTo(scroll);
+        next.focus({ preventScroll: true });
     });
+    return button;
 }
 
 function updateInsights() {
@@ -2515,24 +1930,28 @@ function updateInsights() {
     const trendContainer = document.getElementById('growthTrends');
 
     if (state.selectedCountries.length < 1) {
+        topContainer.textContent = 'Add places to see the highest values.';
+        trendContainer.textContent = 'No places selected.';
         content.innerHTML = '<p>Select countries or states to see comparative insights and growth statistics.</p>';
-        topContainer.innerHTML = '';
-        trendContainer.innerHTML = '';
         return;
     }
 
     const metric = getActiveMetric();
     const dataLabel = getMetricLabel(metric);
-    const startYear = clampYearToMetric(metric, state.yearStart);
-    const endYear = clampYearToMetric(metric, state.yearEnd);
+    const isMap = state.currentView === 'map';
+    const endYear = isMap ? state.mapYear : state.yearEnd;
+    const startYear = isMap ? endYear - 5 : state.yearStart;
     const yearSpan = endYear - startYear;
+    document.getElementById('growthInsightTitle').textContent = metric === 'growth' ? 'GDP per capita growth' :
+        isMap ? 'Five-year change' : 'Change over time';
 
     const countryStats = state.selectedCountries
         .map(code => {
             const meta = getEntityMeta(code);
-            const endVal = getMetricValue(code, endYear, metric);
+            const endVal = isMap ? getMapMetricValue(code, endYear, metric) : getMetricValue(code, endYear, metric);
             const startVal = getMetricValue(code, startYear, metric);
-            const growthPeriod = getMetricPeriodChange(code, startYear, endYear, metric);
+            const growthPeriod = metric === 'growth' ? endVal :
+                (yearSpan > 0 ? getMetricPeriodChange(code, startYear, endYear, metric) : null);
             const cagr = (endVal && startVal && yearSpan > 0) ?
                 ((Math.pow(endVal / startVal, 1 / yearSpan) - 1) * 100) : null;
 
@@ -2549,9 +1968,9 @@ function updateInsights() {
         .sort((a, b) => b.endVal - a.endVal);
 
     if (countryStats.length === 0) {
-        content.innerHTML = '<p>No data available for the selected entities and indicator.</p>';
-        topContainer.innerHTML = '';
-        trendContainer.innerHTML = '';
+        content.textContent = 'The selected places have no observations for ' + endYear + '.';
+        topContainer.textContent = 'No observations in ' + endYear + '.';
+        trendContainer.textContent = 'No change can be calculated.';
         return;
     }
 
@@ -2561,21 +1980,19 @@ function updateInsights() {
         <span class="insight-highlight">${formatMetricValue(leader.endVal, metric)}</span> in ${endYear}.</p>
     `;
 
-    if (countryStats.length >= 2) {
+    if (countryStats.length >= 2 && countryStats[1].endVal > 0 && metric !== 'growth') {
         const runnerUp = countryStats[1];
         const diff = ((leader.endVal - runnerUp.endVal) / runnerUp.endVal * 100).toFixed(1);
         insightHTML += `<p>That's <span class="insight-highlight">${diff}%</span> higher than ${escapeHTML(runnerUp.name)}.</p>`;
     }
 
-    if (leader.growthPeriod !== null && leader.startVal) {
-        if (metric === 'growth') {
-            insightHTML += `<p>Latest annual growth: <span class="insight-highlight">${leader.growthPeriod >= 0 ? '+' : ''}${leader.growthPeriod.toFixed(1)}%</span> in ${endYear}.</p>`;
-        } else {
-            const growthDir = leader.growthPeriod >= 0 ? 'grew' : 'declined';
-            insightHTML += `<p>${escapeHTML(dataLabel)} ${growthDir} by <span class="insight-highlight">${Math.abs(leader.growthPeriod).toFixed(1)}%</span> from ${startYear} to ${endYear}.</p>`;
-        }
-        if (leader.cagr !== null && yearSpan > 1 && metric !== 'growth') {
-            insightHTML += `<p>Avg. annual growth (CAGR): <span class="insight-highlight">${leader.cagr >= 0 ? '+' : ''}${leader.cagr.toFixed(2)}%</span></p>`;
+    if (metric !== 'growth' && leader.growthPeriod !== null && leader.startVal) {
+        const growthDir = leader.growthPeriod >= 0 ? 'rose' : 'fell';
+        const growthText = Math.abs(leader.growthPeriod).toFixed(1) + '%';
+        insightHTML += '<p>Its value ' + growthDir + ' by <span class="insight-highlight">' +
+            growthText + '</span> from ' + startYear + ' to ' + endYear + '.</p>';
+        if (Number.isFinite(leader.cagr) && yearSpan > 1) {
+            insightHTML += `<p>Annualized change of <span class="insight-highlight">${leader.cagr >= 0 ? '+' : ''}${leader.cagr.toFixed(2)}%</span>.</p>`;
         }
     }
 
@@ -2608,34 +2025,80 @@ function updateInsights() {
     }
 }
 
-function updateStats() {
-    // Current range handled in listener
-}
-
 // ============================================
 // Utilities
 // ============================================
 
-function hideLoading() {
-    document.getElementById('loadingOverlay').classList.add('hidden');
-}
-
 function downloadChart() {
+    if (!state.chart) return;
+    state.chart.stop();
+    state.chart.update('none');
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const chartCanvas = state.chart.canvas;
+    const styles = getComputedStyle(document.documentElement);
+    const ratio = state.chart.currentDevicePixelRatio;
+    const width = Math.max(640, state.chart.width + 40);
+    const chartHeight = state.chart.height * (width - 40) / state.chart.width;
+    const title = document.getElementById('chartTitle').textContent;
+    const note = document.getElementById('chartContext').textContent;
+    const visible = new Map();
+    state.chart.data.datasets.forEach((dataset, index) => {
+        if (state.chart.isDatasetVisible(index)) visible.set(dataset.name, dataset.borderColor);
+    });
+
+    ctx.font = '13px Inter, sans-serif';
+    let x = 20;
+    let y = 104 + chartHeight;
+    const labels = Array.from(visible, ([name, color]) => {
+        const size = ctx.measureText(name).width + 29;
+        if (x + size > width - 20) {
+            x = 20;
+            y += 23;
+        }
+        const label = { name, color, x, y };
+        x += size;
+        return label;
+    });
+
+    const height = y + 20 + (state.currentView === 'compare' ? 20 : 0);
+    canvas.width = Math.ceil(width * ratio);
+    canvas.height = Math.ceil(height * ratio);
+    ctx.scale(ratio, ratio);
+    ctx.fillStyle = styles.getPropertyValue('--card').trim();
+    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = styles.getPropertyValue('--ink').trim();
+    ctx.font = 'bold 26px Inter, sans-serif';
+    ctx.fillText(title, 20, 39, width - 40);
+    ctx.font = '13px Inter, sans-serif';
+    ctx.fillText(note, 20, 62, width - 40);
+    ctx.drawImage(chartCanvas, 20, 78, width - 40, chartHeight);
+    const ink = ctx.fillStyle;
+    for (const label of labels) {
+        ctx.fillStyle = label.color;
+        ctx.fillRect(label.x, label.y - 8, 8, 8);
+        ctx.fillStyle = ink;
+        ctx.fillText(label.name, label.x + 12, label.y);
+    }
+    if (state.currentView === 'compare') {
+        ctx.fillText('Solid lines show PPP. Dashed lines show GDP in US dollars.', 20, y + 22);
+    }
+
     const link = document.createElement('a');
     link.download = `country-indicators-${getActiveMetric()}.png`;
-    link.href = document.getElementById('mainChart').toDataURL('image/png');
+    link.href = canvas.toDataURL('image/png');
     link.click();
 }
 
 function exportToCSV() {
     const metric = getActiveMetric();
-    const startYear = clampYearToMetric(metric, state.yearStart);
-    const endYear = clampYearToMetric(metric, state.yearEnd);
+    const startYear = state.yearStart;
+    const endYear = state.yearEnd;
     const columns = [
         'Entity',
         'Code',
         'Year',
-        getMetricLabel(metric),
+        'Selected indicator (' + getMetricLabel(metric) + ')',
         'GDP_USD',
         'PPP_Intl',
         'Price_Level_Index',
@@ -2677,6 +2140,7 @@ function exportToCSV() {
     a.setAttribute('href', url);
     a.setAttribute('download', `country_indicators_${metric}_export.csv`);
     a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function csvEscape(value) {
@@ -2694,197 +2158,101 @@ let rankingsSortAsc = true;
 let rankingsSearchQuery = '';
 
 function updateGlobalRankings(countryStats) {
-    globalRankingsData = countryStats;
+    globalRankingsData = countryStats.map((country, index) => ({ ...country, rank: index + 1 }));
     document.getElementById('rankingYear').textContent = state.mapYear;
     renderGlobalRankings();
 }
 
 function renderGlobalRankings() {
-    const tbody = document.getElementById('globalRankingsBody');
-    if (!tbody) return;
+    const table = document.getElementById('globalRankingsTable');
+    const body = table.tBodies[0];
+    const metric = state.mapMetric;
+    document.getElementById('rankingValueHeader').textContent = getMetricLabel(metric);
+    const fields = ['rank', 'name', 'value', 'gdp', 'ppp', 'growth'].filter(field => field !== metric);
+    for (const header of table.querySelectorAll('[data-sort]')) {
+        header.hidden = !fields.includes(header.dataset.sort);
+    }
+    if (!fields.includes(rankingsSortField)) {
+        rankingsSortField = 'rank';
+        rankingsSortAsc = true;
+    }
+    setSortIndicators(table, rankingsSortField, rankingsSortAsc);
 
-    // Filter by search
-    let filtered = globalRankingsData;
-    if (rankingsSearchQuery) {
-        const query = rankingsSearchQuery.toLowerCase();
-        filtered = globalRankingsData.filter(c =>
-            c.name.toLowerCase().includes(query) ||
-            c.code.toLowerCase().includes(query)
-        );
+    const query = normalizeCountryName(rankingsSearchQuery);
+    const rows = globalRankingsData.filter(country => !query ||
+        normalizeCountryName(country.name).includes(query) || country.code.toLowerCase().includes(query));
+    rows.sort((a, b) => compareValues(a[rankingsSortField], b[rankingsSortField], rankingsSortAsc));
+    if (!rows.length) {
+        const message = globalRankingsData.length ? 'No countries match your search.' : 'No observations are available for this year.';
+        showEmptyTable(body, fields.length + 1, message);
+        return;
     }
 
-    // Sort
-    const sorted = [...filtered].sort((a, b) => {
-        let aVal, bVal;
-        switch (rankingsSortField) {
-            case 'rank':
-                aVal = globalRankingsData.indexOf(a);
-                bVal = globalRankingsData.indexOf(b);
-                break;
-            case 'value':
-                aVal = a.value || 0;
-                bVal = b.value || 0;
-                break;
-            case 'name':
-                aVal = a.name;
-                bVal = b.name;
-                return rankingsSortAsc ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
-            case 'gdp':
-                aVal = a.gdp || 0;
-                bVal = b.gdp || 0;
-                break;
-            case 'ppp':
-                aVal = a.ppp || 0;
-                bVal = b.ppp || 0;
-                break;
-            case 'ratio':
-                aVal = a.ratio || 0;
-                bVal = b.ratio || 0;
-                break;
-            case 'life_expectancy':
-                aVal = a.lifeExpectancy || 0;
-                bVal = b.lifeExpectancy || 0;
-                break;
-            case 'population':
-                aVal = a.population || 0;
-                bVal = b.population || 0;
-                break;
-            case 'growth':
-                aVal = a.growth || -Infinity;
-                bVal = b.growth || -Infinity;
-                break;
-            default:
-                aVal = a.gdp || 0;
-                bVal = b.gdp || 0;
+    body.replaceChildren(...rows.map(row => {
+        const tr = document.createElement('tr');
+        const selected = state.selectedCountries.includes(row.code);
+        tr.classList.toggle('row-selected', selected);
+        for (const field of fields) {
+            const cell = tr.insertCell();
+            const value = row[field];
+            const indicator = field === 'value' ? metric : field;
+            cell.textContent = ['rank', 'name'].includes(field) ? value :
+                formatMetricValue(value, indicator, { compact: true });
+            if (field === 'rank') cell.className = 'rank-cell';
+            if (indicator === 'growth' && value !== null) cell.className = value >= 0 ? 'positive' : 'negative';
         }
-        return rankingsSortAsc ? aVal - bVal : bVal - aVal;
-    });
-
-    tbody.innerHTML = sorted.map((c, i) => {
-        const originalRank = globalRankingsData.indexOf(c) + 1;
-        const isSelected = state.selectedCountries.includes(c.code);
-        return `
-            <tr class="${isSelected ? 'row-selected' : ''}" data-code="${c.code}">
-                <td class="rank-cell">${originalRank}</td>
-                <td>${c.name}</td>
-                <td>${formatMetricValue(c.value, state.mapMetric, { compact: true })}</td>
-                <td>${formatMetricValue(c.gdp, 'gdp', { compact: true })}</td>
-                <td>${formatMetricValue(c.ppp, 'ppp', { compact: true })}</td>
-                <td class="${c.growth !== null ? (c.growth >= 0 ? 'positive' : 'negative') : ''}">
-                    ${c.growth !== null ? (c.growth >= 0 ? '+' : '') + c.growth.toFixed(1) + '%' : 'N/A'}
-                </td>
-                <td>
-                    <button class="compare-btn ${isSelected ? 'remove' : 'add'}" 
-                            onclick="toggleCountryFromRankings('${c.code}')">
-                        ${isSelected ? '✕' : '+'}
-                    </button>
-                </td>
-            </tr>
-        `;
-    }).join('');
+        tr.insertCell().append(createComparisonButton(row, selected));
+        return tr;
+    }));
 }
 
 function toggleCountryFromRankings(code) {
-    if (state.selectedCountries.includes(code)) {
-        removeCountry(code);
-    } else {
-        state.selectedCountries.push(code);
-        updateCountryChips();
-        updateInsights();
-        updateDataTable();
-    }
-    renderGlobalRankings();
-    if (state.currentView === 'map') renderMap();
+    if (state.selectedCountries.includes(code)) removeCountry(code);
+    else addCountryFromSearch(code);
 }
 
 function setupGlobalRankingsListeners() {
-    // Search input
-    const searchInput = document.getElementById('rankingSearch');
-    if (searchInput) {
-        searchInput.addEventListener('input', (e) => {
-            rankingsSearchQuery = e.target.value;
-            renderGlobalRankings();
-        });
-    }
+    document.getElementById('rankingSearch').addEventListener('input', event => {
+        rankingsSearchQuery = event.target.value;
+        renderGlobalRankings();
+    });
+    document.getElementById('rankingMetric').addEventListener('change', event => {
+        if (state.isPlaying) togglePlay();
+        state.mapMetric = event.target.value;
+        rankingsSortField = 'rank';
+        rankingsSortAsc = true;
+        refreshView();
+    });
 
-    // Metric selector
-    const metricSelect = document.getElementById('rankingMetric');
-    if (metricSelect) {
-        metricSelect.addEventListener('change', (e) => {
-            state.mapMetric = e.target.value;
-            syncMapYearControlForMetric(state.mapMetric);
-            rankingsSortField = 'value';
-            rankingsSortAsc = false;
-            if (state.currentView === 'map') {
-                renderMap();
-                updateInsights();
-            } else {
-                renderGlobalRankings();
-            }
-        });
-    }
-
-    // Sortable headers
-    const headers = document.querySelectorAll('#globalRankingsTable th.sortable');
-    headers.forEach(th => {
-        th.addEventListener('click', () => {
-            const field = th.dataset.sort;
-            if (rankingsSortField === field) {
-                rankingsSortAsc = !rankingsSortAsc;
-            } else {
-                rankingsSortField = field;
-                rankingsSortAsc = field === 'name' || field === 'rank';
-            }
-
-            // Update sort icons
-            headers.forEach(h => {
-                h.classList.remove('sorted-asc', 'sorted-desc');
-                h.querySelector('.sort-icon').textContent = '↕';
-            });
-            th.classList.add(rankingsSortAsc ? 'sorted-asc' : 'sorted-desc');
-            th.querySelector('.sort-icon').textContent = rankingsSortAsc ? '↑' : '↓';
-
+    document.querySelectorAll('#globalRankingsTable th[data-sort]').forEach(header => {
+        header.querySelector('button').addEventListener('click', () => {
+            const field = header.dataset.sort;
+            rankingsSortAsc = rankingsSortField === field ? !rankingsSortAsc : ['name', 'rank'].includes(field);
+            rankingsSortField = field;
             renderGlobalRankings();
         });
     });
 }
-
-// ============================================
-// Sortable Data Table (Selected Countries)
-// ============================================
 
 let dataSortField = 'value';
 let dataSortAsc = false;
 
 function setupDataTableSorting() {
-    const headers = document.querySelectorAll('#dataTable th.sortable');
-    headers.forEach(th => {
-        th.addEventListener('click', () => {
-            const field = th.dataset.sort;
-            if (dataSortField === field) {
-                dataSortAsc = !dataSortAsc;
-            } else {
-                dataSortField = field;
-                dataSortAsc = field === 'name';
-            }
-
-            // Update sort icons
-            headers.forEach(h => {
-                h.classList.remove('sorted-asc', 'sorted-desc');
-                h.querySelector('.sort-icon').textContent = '↕';
-            });
-            th.classList.add(dataSortAsc ? 'sorted-asc' : 'sorted-desc');
-            th.querySelector('.sort-icon').textContent = dataSortAsc ? '↑' : '↓';
-
+    document.querySelectorAll('#dataTable th[data-sort]').forEach(header => {
+        header.querySelector('button').addEventListener('click', () => {
+            const field = header.dataset.sort;
+            dataSortAsc = dataSortField === field ? !dataSortAsc : field === 'name';
+            dataSortField = field;
             updateDataTable();
         });
     });
 }
 
-// Initialize additional listeners after DOM load
-document.addEventListener('DOMContentLoaded', () => {
-    setTimeout(() => {
-        setupGlobalRankingsListeners();
-        setupDataTableSorting();
-    }, 100);
-});
+function setSortIndicators(table, field, ascending) {
+    table.querySelectorAll('[data-sort]').forEach(header => {
+        const selected = header.dataset.sort === field;
+        if (selected) header.setAttribute('aria-sort', ascending ? 'ascending' : 'descending');
+        else header.removeAttribute('aria-sort');
+        header.querySelector('.sort-icon').textContent = selected ? (ascending ? '↑' : '↓') : '↕';
+    });
+}

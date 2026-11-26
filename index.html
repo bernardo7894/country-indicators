@@ -6,14 +6,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
         content="Interactive country indicators explorer - compare GDP, PPP, HDI, population, health, and growth indicators with charts and a world map.">
-    <title>Country Indicators Explorer | Economic Data Visualization</title>
+    <title>Country Indicators Explorer</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
         rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom"></script>
-    <link rel="stylesheet" href="style.css?v=8">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.2.0/dist/chartjs-plugin-zoom.min.js" defer></script>
+    <meta name="theme-color" content="#101b32">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="style.css?v=9">
+    <script src="app.js?v=9" defer></script>
 </head>
 
 <body>
@@ -110,381 +114,297 @@
                 stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
         </symbol>
     </svg>
-    <div class="app-container">
-        <!-- Header -->
-        <header class="header">
-            <div class="header-content">
-                <div class="logo">
-                    <div class="logo-icon">
-                        <svg><use href="#icon-logo"></use></svg>
-                    </div>
-                    <div>
-                        <h1>Country Indicators Explorer</h1>
-                        <p>GDP, PPP, HDI, population, health, and growth signals</p>
-                    </div>
-                </div>
-                <div class="header-actions">
-                    <div class="header-stats">
-                        <div class="stat-item">
-                            <span class="stat-value" id="countryCount">0</span>
-                            <span class="stat-label">Countries</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-value" id="subdivisionCount">0</span>
-                            <span class="stat-label">Subdivisions</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-value" id="yearRange">1960-2024</span>
-                            <span class="stat-label">Data Range</span>
-                        </div>
-                    </div>
-                    <button class="theme-toggle" id="themeToggle" title="Toggle dark mode"
-                        aria-label="Toggle dark mode">
-                        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="5" />
-                            <path
-                                d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+    <a class="skip-link" href="#main">Skip to explorer</a>
+    <header class="site-header">
+        <div class="app-container">
+            <div class="site-bar">
+                <a class="brand" href="./">
+                    <span class="logo-icon"><svg aria-hidden="true"><use href="#icon-logo"></use></svg></span>
+                    Indicators Explorer
+                </a>
+                <div class="site-actions">
+                    <a href="#sources">Data sources</a>
+                    <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" aria-pressed="false">
+                        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4" />
+                            <path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2" />
                         </svg>
-                        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                            <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z" />
                         </svg>
                     </button>
                 </div>
             </div>
-        </header>
+            <div class="hero">
+                <div>
+                    <h1>Country Indicators Explorer</h1>
+                    <p>Compare economies, health, and population over time.</p>
+                </div>
+                <dl class="coverage" aria-label="Data coverage">
+                    <div><dd id="countryCount">—</dd><dt>Economies</dt></div>
+                    <div><dd id="subdivisionCount">—</dd><dt>U.S. states &amp; D.C.</dt></div>
+                    <div><dd id="yearRange">—</dd><dt>Year coverage</dt></div>
+                </dl>
+            </div>
+        </div>
+    </header>
 
-        <!-- Main Content -->
-        <main class="main-content">
-            <!-- Control Panel -->
-            <section class="control-panel">
-                <div class="control-group view-control">
-                    <label class="control-label">View Mode</label>
-                    <div class="view-mode-selector primary-tabs">
-                        <button class="view-btn active" data-view="gdp" id="viewGdp">
-                            <svg class="btn-icon"><use href="#icon-gdp"></use></svg>
-                            GDP (USD)
-                        </button>
-                        <button class="view-btn" data-view="ppp" id="viewPpp">
-                            <svg class="btn-icon"><use href="#icon-ppp"></use></svg>
-                            PPP
-                        </button>
-                        <button class="view-btn" data-view="compare" id="viewCompare">
-                            <svg class="btn-icon"><use href="#icon-compare"></use></svg>
-                            Compare
-                        </button>
-                        <button class="view-btn" data-view="ratio" id="viewRatio">
-                            <svg class="btn-icon"><use href="#icon-pli"></use></svg>
-                            Price Level Index
-                        </button>
-                        <button class="view-btn" data-view="hdi" id="viewHdi">
-                            <svg class="btn-icon"><use href="#icon-hdi"></use></svg>
-                            HDI
-                        </button>
-                        <button class="view-btn" data-view="life_expectancy" id="viewLifeExpectancy">
-                            <svg class="btn-icon"><use href="#icon-life"></use></svg>
-                            Life Expectancy
-                        </button>
-                        <button class="view-btn" data-view="population" id="viewPopulation">
-                            <svg class="btn-icon"><use href="#icon-population"></use></svg>
-                            Population
-                        </button>
-                        <button class="view-btn" data-view="growth" id="viewGrowth">
-                            <svg class="btn-icon"><use href="#icon-growth"></use></svg>
-                            GDP Growth
-                        </button>
-                        <button class="view-btn" data-view="map" id="viewMap">
-                            <svg class="btn-icon"><use href="#icon-map"></use></svg>
-                            Map
-                        </button>
+    <main class="app-container" id="main">
+        <nav class="primary-tabs" aria-label="Indicator views">
+            <button class="view-btn active" data-view="gdp" id="viewGdp" aria-pressed="true"><svg class="btn-icon" aria-hidden="true"><use href="#icon-gdp"></use></svg>GDP (USD)</button>
+            <button class="view-btn" data-view="ppp" id="viewPpp" aria-pressed="false"><svg class="btn-icon" aria-hidden="true"><use href="#icon-ppp"></use></svg>GDP (PPP)</button>
+            <button class="view-btn" data-view="compare" id="viewCompare" aria-pressed="false"><svg class="btn-icon" aria-hidden="true"><use href="#icon-compare"></use></svg>GDP vs. PPP</button>
+            <button class="view-btn" data-view="ratio" id="viewRatio" aria-pressed="false"><svg class="btn-icon" aria-hidden="true"><use href="#icon-pli"></use></svg>Price levels</button>
+            <button class="view-btn" data-view="hdi" id="viewHdi" aria-pressed="false"><svg class="btn-icon" aria-hidden="true"><use href="#icon-hdi"></use></svg>HDI</button>
+            <button class="view-btn" data-view="life_expectancy" id="viewLifeExpectancy" aria-pressed="false"><svg class="btn-icon" aria-hidden="true"><use href="#icon-life"></use></svg>Life expectancy</button>
+            <button class="view-btn" data-view="population" id="viewPopulation" aria-pressed="false"><svg class="btn-icon" aria-hidden="true"><use href="#icon-population"></use></svg>Population</button>
+            <button class="view-btn" data-view="growth" id="viewGrowth" aria-pressed="false"><svg class="btn-icon" aria-hidden="true"><use href="#icon-growth"></use></svg>GDP growth</button>
+            <button class="view-btn" data-view="map" id="viewMap" aria-pressed="false"><svg class="btn-icon" aria-hidden="true"><use href="#icon-map"></use></svg>World map</button>
+        </nav>
+
+        <div class="workspace">
+            <aside class="filters panel" aria-labelledby="filtersTitle">
+                <div class="filter-heading">
+                    <h2 id="filtersTitle">Filters</h2>
+                    <div class="filter-actions">
+                        <button type="button" class="text-btn" id="resetFilters">Reset</button>
+                        <button type="button" class="action-btn" id="toggleFilters" aria-expanded="false">Show filters</button>
                     </div>
                 </div>
 
-                <div class="control-group compact-control">
-                    <label class="control-label">Price Type</label>
-                    <div class="view-mode-selector">
-                        <button class="view-btn" data-price="current" id="priceCurrent">
-                            Current
-                        </button>
-                        <button class="view-btn active" data-price="constant" id="priceConstant">
-                            Constant
-                        </button>
+                <div class="control-group" id="scopeControl">
+                    <span class="control-label" id="scopeLabel">Geography</span>
+                    <div class="segments" role="group" aria-labelledby="scopeLabel">
+                        <button data-scope="countries" class="active" aria-pressed="true">Countries</button>
+                        <button data-scope="states" aria-pressed="false">U.S. states</button>
+                        <button data-scope="all" aria-pressed="false">Both</button>
                     </div>
                 </div>
 
-                <div class="control-group compact-control" id="gdpModeControl">
-                    <label class="control-label">GDP Mode</label>
-                    <div class="view-mode-selector">
-                        <button class="view-btn active" data-gdp-mode="per_capita" id="gdpPerCapita">
-                            Per Capita
-                        </button>
-                        <button class="view-btn" data-gdp-mode="total" id="gdpTotal">
-                            Total GDP
-                        </button>
+                <div class="control-group">
+                    <div class="field-heading">
+                        <label class="control-label" for="countrySearch">Compare places</label>
+                        <button type="button" class="text-btn" id="clearSelection">Clear all</button>
+                    </div>
+                    <div class="country-search-container">
+                        <input type="text" id="countrySearch" class="country-search-input" placeholder="Find a country…"
+                            role="combobox" aria-autocomplete="list" aria-controls="countrySearchDropdown"
+                            aria-expanded="false" autocomplete="off" spellcheck="false">
+                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" />
+                        </svg>
+                        <div class="country-search-dropdown" id="countrySearchDropdown" role="listbox"
+                            aria-label="Matching places" hidden></div>
+                    </div>
+                    <div class="selected-countries" id="selectedCountries" aria-label="Selected places"></div>
+                    <span class="sr-only" id="selectionStatus" role="status"></span>
+                </div>
+
+                <div class="control-group" id="chartYearControl">
+                    <span class="control-label" id="periodLabel">Year range</span>
+                    <div class="year-fields" role="group" aria-labelledby="periodLabel">
+                        <label>From <select id="yearStart"></select></label>
+                        <label>To <select id="yearEnd"></select></label>
+                    </div>
+                    <div class="presets" role="group" aria-label="Year range shortcuts">
+                        <button data-period="10" aria-pressed="false">10 years</button>
+                        <button data-period="25" aria-pressed="false">25 years</button>
+                        <button data-period="all" aria-pressed="false">All years</button>
                     </div>
                 </div>
 
-                <div class="control-group compact-control" id="scopeControl">
-                    <label class="control-label">Data Scope</label>
-                    <div class="view-mode-selector">
-                        <button class="view-btn active" data-scope="countries" id="scopeCountries">
-                            Countries
-                        </button>
-                        <button class="view-btn" data-scope="states" id="scopeStates">
-                            U.S. States
-                        </button>
-                        <button class="view-btn" data-scope="all" id="scopeAll">
-                            All
-                        </button>
-                    </div>
-                </div>
-
-                <div class="control-group search-control">
-                    <label class="control-label" for="countrySearch">Search & Add</label>
-                    <div class="country-selector">
-                        <div class="country-search-container">
-                            <input type="text" id="countrySearch" class="country-search-input"
-                                placeholder="Type to search countries..." autocomplete="off">
-                            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <circle cx="11" cy="11" r="8" />
-                                <path d="M21 21l-4.35-4.35" />
-                            </svg>
-                            <div class="country-search-dropdown" id="countrySearchDropdown">
-                                <!-- Search results will appear here -->
-                            </div>
-                        </div>
-                        <div class="selected-countries" id="selectedCountries">
-                            <!-- Selected country chips will appear here -->
-                        </div>
-                        <select id="countrySelect" multiple class="country-select-hidden">
-                            <!-- Countries will be populated dynamically -->
-                        </select>
-                    </div>
-                </div>
-
-                <div class="control-group year-controls">
-                    <label class="control-label">Year Range</label>
-                    <div class="year-range-container">
-                        <input type="range" id="yearStart" min="1960" max="2024" value="1990" class="year-slider">
-                        <input type="range" id="yearEnd" min="1960" max="2024" value="2024" class="year-slider">
-                        <div class="year-display">
-                            <span id="yearStartDisplay">1990</span>
-                            <span class="year-separator">—</span>
-                            <span id="yearEndDisplay">2024</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="control-group compact-control control-hidden" id="mapYearControl">
-                    <label class="control-label">Map Year</label>
+                <div class="control-group" id="mapYearControl" hidden>
+                    <label class="control-label" for="mapYear">Map year</label>
                     <div class="map-year-container">
-                        <input type="range" id="mapYear" min="1960" max="2024" value="2023" class="year-slider single">
-                        <span id="mapYearDisplay" class="year-value">2023</span>
-                        <button id="playBtn" class="play-button">
-                            <svg class="btn-icon"><use href="#icon-play"></use></svg>
-                            <span>Play</span>
+                        <select id="mapYear"></select>
+                        <button id="playBtn" class="action-btn">
+                            <svg class="btn-icon" aria-hidden="true"><use href="#icon-play"></use></svg><span>Play</span>
                         </button>
                     </div>
                 </div>
-            </section>
 
-            <!-- Visualization Area -->
-            <section class="visualization-area">
-                <!-- Chart Container -->
-                <div class="chart-container" id="chartContainer">
+                <div class="control-group" id="mapMetricControl" hidden>
+                    <label class="control-label" for="rankingMetric">Map indicator</label>
+                    <select id="rankingMetric">
+                        <option value="gdp">GDP per capita (USD)</option>
+                        <option value="ppp">GDP per capita (PPP)</option>
+                        <option value="ratio">Price level index</option>
+                        <option value="hdi">Human Development Index</option>
+                        <option value="hdi_life_expectancy">HDI life expectancy</option>
+                        <option value="hdi_expected_schooling">HDI expected schooling</option>
+                        <option value="hdi_mean_schooling">HDI mean schooling</option>
+                        <option value="hdi_gni_per_capita">HDI GNI per capita</option>
+                        <option value="life_expectancy">Life expectancy</option>
+                        <option value="population">Population</option>
+                        <option value="growth">GDP per capita growth (5 years)</option>
+                    </select>
+                </div>
+
+                <div class="control-group" id="hdiMetricControl" hidden>
+                    <label class="control-label" for="hdiMetricSelect">HDI indicator</label>
+                    <select id="hdiMetricSelect">
+                        <option value="hdi">Human Development Index</option>
+                        <option value="hdi_life_expectancy">Life expectancy</option>
+                        <option value="hdi_expected_schooling">Expected years of schooling</option>
+                        <option value="hdi_mean_schooling">Mean years of schooling</option>
+                        <option value="hdi_gni_per_capita">GNI per capita</option>
+                    </select>
+                </div>
+
+                <div class="control-group settings-group">
+                    <div class="control-group" id="priceControl">
+                        <span class="control-label" id="priceLabel">Prices</span>
+                        <div class="segments" role="group" aria-labelledby="priceLabel">
+                            <button data-price="constant" class="active" aria-pressed="true">Constant</button>
+                            <button data-price="current" aria-pressed="false">Current</button>
+                        </div>
+                        <p class="field-note" id="priceNote">Adjusted for inflation.</p>
+                    </div>
+                    <div class="control-group" id="gdpModeControl">
+                        <span class="control-label" id="gdpModeLabel">Measure</span>
+                        <div class="segments" role="group" aria-labelledby="gdpModeLabel">
+                            <button data-gdp-mode="per_capita" class="active" aria-pressed="true">Per person</button>
+                            <button data-gdp-mode="total" aria-pressed="false">Total GDP</button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="visualization-area">
+                <section class="panel chart-container" id="chartContainer" aria-labelledby="chartTitle">
                     <div class="chart-header">
-                        <h2 class="chart-title" id="chartTitle">GDP per Capita (Constant 2015 US$)</h2>
+                        <div>
+                            <h2 class="chart-title" id="chartTitle">GDP per capita</h2>
+                            <p class="chart-context" id="chartContext"></p>
+                        </div>
                         <div class="chart-actions">
-                            <select id="hdiMetricSelect" class="chart-metric-select is-hidden"
-                                title="Select HDI metric" aria-label="Select HDI metric">
-                                <option value="hdi">HDI</option>
-                                <option value="hdi_life_expectancy">Life Expectancy</option>
-                                <option value="hdi_expected_schooling">Expected Schooling</option>
-                                <option value="hdi_mean_schooling">Mean Schooling</option>
-                                <option value="hdi_gni_per_capita">GNI per Capita</option>
-                            </select>
-                            <button class="action-btn" id="downloadChart" title="Download Chart">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                                    <polyline points="7 10 12 15 17 10" />
-                                    <line x1="12" y1="15" x2="12" y2="3" />
+                            <button class="action-btn" id="resetZoom" title="Reset chart zoom" hidden>Reset zoom</button>
+                            <button class="action-btn" id="downloadChart" aria-label="Download chart as PNG">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path d="M4 15v4h16v-4M12 3v12m-5-5 5 5 5-5" />
                                 </svg>
-                            </button>
-                            <button class="action-btn" id="resetZoom" title="Reset Zoom">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                </svg>
+                                <span>PNG</span>
                             </button>
                         </div>
                     </div>
                     <div class="chart-wrapper">
-                        <canvas id="mainChart"></canvas>
+                        <canvas id="mainChart" role="img" aria-labelledby="chartTitle" aria-describedby="chartContext"></canvas>
+                        <div class="chart-empty" id="chartEmpty" role="status" hidden></div>
                     </div>
-                </div>
+                    <div class="chart-foot">
+                        <div class="chart-series" id="chartSeries" aria-label="Toggle chart series" role="group"></div>
+                        <p class="field-note" id="seriesGuide" hidden>Solid lines show PPP. Dashed lines show GDP in US dollars.</p>
+                    </div>
+                </section>
 
-                <!-- Map Container -->
-                <div class="map-container" id="mapContainer" style="display: none;">
+                <section class="panel map-container" id="mapContainer" aria-labelledby="mapTitle" hidden>
                     <div class="chart-header">
-                        <h2 class="chart-title" id="mapTitle">World GDP Map</h2>
+                        <div>
+                            <h2 class="chart-title" id="mapTitle">World map</h2>
+                            <p class="chart-context" id="mapContext"></p>
+                        </div>
                         <div class="map-legend" id="mapLegend">
-                            <div class="legend-item">
-                                <span class="legend-color" style="background: #1a1a2e;"></span>
-                                <span>No Data</span>
-                            </div>
+                            <span class="legend-item"><span class="legend-color"></span>No data</span>
                             <div class="legend-gradient">
                                 <div class="gradient-bar"></div>
-                                <div class="gradient-labels">
-                                    <span id="minValue">$0</span>
-                                    <span id="maxValue">$100k+</span>
-                                </div>
+                                <div class="gradient-labels"><span id="minValue">—</span><span id="maxValue">—</span></div>
                             </div>
                         </div>
                     </div>
                     <div class="map-wrapper" id="mapWrapper">
-                        <svg id="worldMap" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg>
-                        <div class="map-tooltip" id="mapTooltip"></div>
-                    </div>
-                </div>
-
-                <!-- Data Table (Selected Countries) -->
-                <div class="data-table-container global-rankings-table" id="dataTableContainer">
-                    <div class="table-header">
-                        <h3 id="tableHeaderTitle">Selected Countries Comparison</h3>
-                        <button class="action-btn" id="exportData" title="Export Data">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                                <polyline points="14 2 14 8 20 8" />
-                                <line x1="16" y1="13" x2="8" y2="13" />
-                                <line x1="16" y1="17" x2="8" y2="17" />
-                                <polyline points="10 9 9 9 8 9" />
-                            </svg>
-                        </button>
-                    </div>
-                    <div class="table-wrapper">
-                        <table id="dataTable" class="sortable-table">
-                            <thead>
-                                <tr>
-                                    <th data-sort="name" class="sortable">Entity <span class="sort-icon">↕</span></th>
-                                    <th data-sort="value" class="sortable" id="headerValue">Indicator <span
-                                            class="sort-icon">↕</span>
-                                    </th>
-                                    <th data-sort="gdp" class="sortable" id="headerGdp">GDP per Capita <span
-                                            class="sort-icon">↕</span>
-                                    </th>
-                                    <th data-sort="ppp" class="sortable" id="headerPpp">PPP per Capita <span
-                                            class="sort-icon">↕</span>
-                                    </th>
-                                    <th data-sort="ratio" class="sortable" id="headerRatio">Price Level Index (PLI) <span
-                                            class="sort-icon">↕</span></th>
-                                    <th data-sort="growth" class="sortable" id="headerGrowth">Growth <span class="sort-icon">↕</span></th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="dataTableBody">
-                                <!-- Data will be populated dynamically -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- Global Rankings Table (visible in Map view) -->
-                <div class="data-table-container global-rankings-table" id="globalRankingsContainer"
-                    style="display: none;">
-                    <div class="table-header">
-                        <h3>
-                            <svg class="section-icon"><use href="#icon-rankings"></use></svg>
-                            <span>Country Rankings</span>
-                            <span class="header-year" id="rankingYear">2023</span>
-                        </h3>
-                        <div class="table-controls">
-                            <input type="text" id="rankingSearch" placeholder="Search countries..."
-                                class="ranking-search">
-                            <select id="rankingMetric" class="ranking-metric-select">
-                                <option value="gdp">GDP per Capita (USD)</option>
-                                <option value="ppp">PPP per Capita</option>
-                                <option value="ratio">Price Level Index</option>
-                                <option value="hdi">HDI</option>
-                                <option value="hdi_life_expectancy">HDI Life Expectancy</option>
-                                <option value="hdi_expected_schooling">HDI Expected Schooling</option>
-                                <option value="hdi_mean_schooling">HDI Mean Schooling</option>
-                                <option value="hdi_gni_per_capita">HDI GNI per Capita</option>
-                                <option value="life_expectancy">Life Expectancy</option>
-                                <option value="population">Population</option>
-                                <option value="growth">5-Year Growth</option>
-                            </select>
+                        <svg id="worldMap" viewBox="0 0 1000 560" role="img" aria-labelledby="mapTitle" aria-describedby="mapContext"></svg>
+                        <div class="map-tooltip" id="mapTooltip" aria-hidden="true"></div>
+                        <div class="map-status" id="mapStatus" hidden>
+                            <span id="mapMessage" role="status"></span>
+                            <button class="action-btn" id="retryMap" hidden>Retry map</button>
                         </div>
                     </div>
-                    <div class="table-wrapper rankings-wrapper">
-                        <table id="globalRankingsTable" class="sortable-table">
-                            <thead>
-                                <tr>
-                                    <th data-sort="rank" class="sortable sorted-asc">Rank <span
-                                            class="sort-icon">↑</span></th>
-                                    <th data-sort="name" class="sortable">Country <span class="sort-icon">↕</span></th>
-                                    <th data-sort="value" class="sortable">Map Metric <span class="sort-icon">↕</span></th>
-                                    <th data-sort="gdp" class="sortable">GDP (USD) <span class="sort-icon">↕</span></th>
-                                    <th data-sort="ppp" class="sortable">PPP <span class="sort-icon">↕</span></th>
-                                    <th data-sort="growth" class="sortable">Growth <span class="sort-icon">↕</span></th>
-                                    <th>Compare</th>
-                                </tr>
-                            </thead>
-                            <tbody id="globalRankingsBody">
-                                <!-- Rankings will be populated dynamically -->
-                            </tbody>
+                    <p class="field-note map-guide">Select a country on the map or in the rankings to add it to your comparison.</p>
+                </section>
+
+                <div class="panel data-table-container" id="dataTableContainer">
+                    <div class="table-header">
+                        <h2 id="tableHeaderTitle">Comparison</h2>
+                        <button class="action-btn" id="exportData">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path d="M4 15v4h16v-4M12 3v12m-5-5 5 5 5-5" />
+                            </svg>
+                            <span>Export CSV</span>
+                        </button>
+                    </div>
+                    <div class="table-wrapper" role="region" aria-labelledby="tableHeaderTitle" tabindex="0">
+                        <table id="dataTable">
+                            <thead><tr>
+                                <th scope="col" data-sort="name"><button>Place<span class="sort-icon" aria-hidden="true"></span></button></th>
+                                <th scope="col" data-sort="value"><button><span id="headerValue">Indicator</span><span class="sort-icon" aria-hidden="true"></span></button></th>
+                                <th scope="col" data-sort="gdp"><button><span id="headerGdp">GDP (USD)</span><span class="sort-icon" aria-hidden="true"></span></button></th>
+                                <th scope="col" data-sort="ppp"><button><span id="headerPpp">GDP (PPP)</span><span class="sort-icon" aria-hidden="true"></span></button></th>
+                                <th scope="col" data-sort="ratio"><button><span id="headerRatio">Price level</span><span class="sort-icon" aria-hidden="true"></span></button></th>
+                                <th scope="col" data-sort="growth"><button><span id="headerGrowth">Change</span><span class="sort-icon" aria-hidden="true"></span></button></th>
+                                <th scope="col"><span class="sr-only">Comparison actions</span></th>
+                            </tr></thead>
+                            <tbody id="dataTableBody"></tbody>
                         </table>
                     </div>
                 </div>
-            </section>
 
-            <!-- Insights Panel -->
-            <aside class="insights-panel">
-                <div class="insight-card">
-                    <h3 class="insight-title">
-                        <svg class="section-icon"><use href="#icon-insights"></use></svg>
-                        Key Insights
-                    </h3>
-                    <div class="insight-content" id="insightsContent">
-                        <p class="insight-text">Select countries to view comparative insights and analysis.</p>
+                <div class="panel data-table-container" id="globalRankingsContainer" hidden>
+                    <div class="table-header">
+                        <h2>Country rankings <span class="header-year" id="rankingYear"></span></h2>
+                        <input type="search" id="rankingSearch" placeholder="Filter rankings…" aria-label="Filter country rankings">
+                    </div>
+                    <div class="table-wrapper rankings-wrapper" role="region" aria-label="Country rankings table" tabindex="0">
+                        <table id="globalRankingsTable">
+                            <thead><tr>
+                                <th scope="col" data-sort="rank"><button>Rank<span class="sort-icon" aria-hidden="true"></span></button></th>
+                                <th scope="col" data-sort="name"><button>Country<span class="sort-icon" aria-hidden="true"></span></button></th>
+                                <th scope="col" data-sort="value"><button><span id="rankingValueHeader">Indicator</span><span class="sort-icon" aria-hidden="true"></span></button></th>
+                                <th scope="col" data-sort="gdp"><button>GDP (USD)<span class="sort-icon" aria-hidden="true"></span></button></th>
+                                <th scope="col" data-sort="ppp"><button>GDP (PPP)<span class="sort-icon" aria-hidden="true"></span></button></th>
+                                <th scope="col" data-sort="growth"><button>5-year GDP change<span class="sort-icon" aria-hidden="true"></span></button></th>
+                                <th scope="col"><span class="sr-only">Comparison actions</span></th>
+                            </tr></thead>
+                            <tbody id="globalRankingsBody"></tbody>
+                        </table>
                     </div>
                 </div>
-                <div class="insight-card">
-                    <h3 class="insight-title">
-                        <svg class="section-icon"><use href="#icon-top"></use></svg>
-                        Top Performers
-                    </h3>
-                    <div class="top-performers" id="topPerformers">
-                        <!-- Will be populated dynamically -->
-                    </div>
-                </div>
-                <div class="insight-card">
-                    <h3 class="insight-title">
-                        <svg class="section-icon"><use href="#icon-trends"></use></svg>
-                        Growth Trends
-                    </h3>
-                    <div class="growth-trends" id="growthTrends">
-                        <!-- Will be populated dynamically -->
-                    </div>
-                </div>
-            </aside>
-        </main>
 
-        <!-- Footer -->
-        <footer class="footer">
-            <p>Data Sources: <a href="https://data.worldbank.org/" target="_blank" rel="noopener">World Development
-                    Indicators</a> and <a href="https://hdr.undp.org/data-center/documentation-and-downloads"
-                    target="_blank" rel="noopener">UNDP Human Development Reports</a> | UNDP HDI data through 2023</p>
-        </footer>
-    </div>
-
-    <!-- Loading Overlay -->
-    <div class="loading-overlay" id="loadingOverlay">
-        <div class="loader">
-            <div class="loader-ring"></div>
-            <span>Loading Indicator Data...</span>
+                <section class="insights-panel" aria-label="Selected places summary">
+                    <div class="panel insight-card">
+                        <h2><svg class="section-icon" aria-hidden="true"><use href="#icon-insights"></use></svg>Comparison insight</h2>
+                        <div class="insight-content" id="insightsContent"></div>
+                    </div>
+                    <div class="panel insight-card">
+                        <h2><svg class="section-icon" aria-hidden="true"><use href="#icon-top"></use></svg>Highest values</h2>
+                        <div class="top-performers" id="topPerformers"></div>
+                    </div>
+                    <div class="panel insight-card" id="growthInsight">
+                        <h2><svg class="section-icon" aria-hidden="true"><use href="#icon-trends"></use></svg><span id="growthInsightTitle">Change over time</span></h2>
+                        <div class="growth-trends" id="growthTrends"></div>
+                    </div>
+                </section>
+            </div>
         </div>
-    </div>
 
-    <script src="app.js?v=8"></script>
+        <section class="panel load-status" id="loadingOverlay" role="status">
+            <span id="loadMessage">Loading indicator data…</span>
+            <button class="action-btn" id="retryLoad" hidden>Reload page</button>
+        </section>
+
+        <footer class="footer" id="sources">
+            <div>
+                <h2>Data sources</h2>
+                <p>Years vary by indicator and place. N/A indicates a missing observation.</p>
+            </div>
+            <ul>
+                <li><a href="https://datatopics.worldbank.org/world-development-indicators/release-note/nov-2026.html">World Bank WDI</a></li>
+                <li><a href="https://hdr.undp.org/data-center/documentation-and-downloads">UNDP Human Development Reports</a></li>
+                <li><a href="https://www.bea.gov/data/gdp/gdp-state">U.S. Bureau of Economic Analysis</a></li>
+                <li><a href="https://www.cdc.gov/nchs/nvss/life-expectancy.htm">CDC National Center for Health Statistics</a></li>
+            </ul>
+        </footer>
+        <noscript><p class="panel load-status">Enable JavaScript to explore the charts and data tables.</p></noscript>
+    </main>
 </body>
 
 </html>
