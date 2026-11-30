@@ -2,7 +2,7 @@
 
 Compare GDP, purchasing power, price levels, human development, life expectancy, population, and GDP growth across economies and U.S. states. The world map includes searchable country rankings, indicator and year controls, and year playback.
 
-- Search by place name or code. Use the arrow keys to browse results and Enter to add a place.
+- Search by place name or code. Use the arrow keys to browse results and Enter to add a place. Click a selected place to remove it.
 - Pick exact years or use the 10-year, 25-year, and full-history shortcuts. The available years follow the selected indicator and geography.
 - Toggle series below the chart, download a labeled PNG, or export the selected data as CSV. Hold Ctrl while scrolling to zoom on the year axis or use a pinch gesture.
 

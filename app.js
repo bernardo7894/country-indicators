@@ -28,15 +28,6 @@ const COLORS = {
     dark: ['#9db6ff', '#54d4b1', '#ff9980', '#dda3ff', '#f5c471', '#69d1ec', '#ff9bca', '#a8becf', '#c5df81', '#e5b393']
 };
 
-const DEFAULT_COUNTRY_CODES = ['USA', 'CHN', 'IND', 'DEU', 'BRA'];
-const DEFAULT_STATE_CODES = [
-    'USA_ST_CALIFORNIA',
-    'USA_ST_TEXAS',
-    'USA_ST_NEW_YORK',
-    'USA_ST_FLORIDA',
-    'USA_ST_WASHINGTON'
-];
-
 const FULL_YEAR_START = 1960;
 const FULL_YEAR_END = 2025;
 
@@ -578,12 +569,6 @@ function escapeHTML(value) {
         .replace(/'/g, '&#39;');
 }
 
-function getDefaultCodesForScope(scope) {
-    if (scope === 'states') return DEFAULT_STATE_CODES;
-    if (scope === 'all') return [...DEFAULT_COUNTRY_CODES, ...DEFAULT_STATE_CODES.slice(0, 2)];
-    return DEFAULT_COUNTRY_CODES;
-}
-
 function updateHeaderStats() {
     document.getElementById('countryCount').textContent = state.countryCodes.size;
     document.getElementById('subdivisionCount').textContent = state.subdivisionCodes.size;
@@ -608,12 +593,13 @@ function setupCountrySearch() {
 
     function renderResults() {
         const query = searchKey(input.value);
+        if (!query) return close();
         const matches = [];
         for (const place of state.countries) {
             if (state.selectedCountries.includes(place.code)) continue;
             const name = searchKey(place.name);
             const code = searchKey(place.code);
-            if (!query || code === query || name.includes(query) || code.includes(query) || aliases[query] === place.code) {
+            if (name.includes(query) || code.includes(query) || aliases[query] === place.code) {
                 const score = code === query || name === query || aliases[query] === place.code ? 0 : name.startsWith(query) ? 1 : 2;
                 matches.push({ place, score });
             }
@@ -638,7 +624,7 @@ function setupCountrySearch() {
             const message = document.createElement('div');
             message.className = 'search-no-results';
             message.setAttribute('role', 'status');
-            message.textContent = query ? 'No new places match your search.' : 'All matching places have been added.';
+            message.textContent = 'No new places match your search.';
             options.push(message);
         }
         dropdown.replaceChildren(...options);
@@ -672,6 +658,7 @@ function setupCountrySearch() {
         }
         if (['ArrowDown', 'ArrowUp'].includes(event.key)) {
             if (dropdown.hidden) renderResults();
+            if (dropdown.hidden) return;
             const options = [...dropdown.querySelectorAll('[role="option"]')];
             if (!options.length) return;
             event.preventDefault();
@@ -704,7 +691,7 @@ function syncScope(scope) {
     if (state.countries.length) state.selectionsByScope.set(state.entityScope, state.selectedCountries);
     state.entityScope = scope;
     const allowedCodes = new Set(getSelectableCodesForScope());
-    state.selectedCountries = [...(state.selectionsByScope.get(scope) || getDefaultCodesForScope(scope))]
+    state.selectedCountries = (state.selectionsByScope.get(scope) || [])
         .filter(code => allowedCodes.has(code));
     state.countries = [...allowedCodes].map(getEntityMeta).sort((a, b) => a.name.localeCompare(b.name));
     const search = document.getElementById('countrySearch');
@@ -720,12 +707,16 @@ function updateCountryChips() {
     const container = document.getElementById('selectedCountries');
     container.replaceChildren(...state.selectedCountries.map((code, index) => {
         const { name } = getEntityMeta(code);
-        const chip = document.createElement('div');
-        const remove = document.createElement('button');
+        const chip = document.createElement('button');
+        const remove = document.createElement('span');
+        chip.type = 'button';
         chip.className = 'country-chip';
+        chip.title = 'Remove ' + name;
+        chip.setAttribute('aria-label', chip.title);
+        remove.className = 'country-chip-remove';
         remove.textContent = '×';
-        remove.setAttribute('aria-label', 'Remove ' + name);
-        remove.addEventListener('click', () => {
+        remove.setAttribute('aria-hidden', 'true');
+        chip.addEventListener('click', () => {
             removeCountry(code);
             const buttons = container.querySelectorAll('button');
             (buttons[Math.min(index, buttons.length - 1)] || document.getElementById('countrySearch')).focus();
@@ -827,7 +818,7 @@ function setupEventListeners() {
         if (state.isPlaying) togglePlay();
         state.chartScope = 'countries';
         state.selectionsByScope.clear();
-        state.selectedCountries = getDefaultCodesForScope('countries').filter(isCountryCode);
+        state.selectedCountries = [];
         state.entityScope = 'countries';
         syncScope('countries');
         state.priceType = 'constant';
